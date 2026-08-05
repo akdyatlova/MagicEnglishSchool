@@ -1,0 +1,870 @@
+:root {
+  --night-blue: #07152f;
+  --deep-purple: #241342;
+  --purple-light: #34205b;
+  --gold: #f2c14e;
+  --cream: #fff3d3;
+  --magic-blue: #69d9ff;
+  --correct: #58c878;
+  --wrong: #a64f5b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--cream);
+  background:
+    linear-gradient(rgba(7, 21, 47, 0.68), rgba(7, 21, 47, 0.92)),
+    url("../images/backgrounds/potion-classroom-bg.png") center top / cover fixed,
+    var(--night-blue);
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+.top-bar {
+  display: flex;
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.school-name {
+  color: var(--gold);
+  font-family: "Cinzel", serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.top-actions,
+.final-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.small-button,
+.main-button {
+  display: inline-flex;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  color: var(--cream);
+  background: var(--deep-purple);
+  cursor: pointer;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.small-button:hover,
+.small-button:focus-visible,
+.main-button:hover,
+.main-button:focus-visible,
+.ingredient:hover,
+.ingredient:focus-visible {
+  outline: none;
+  box-shadow: 0 0 18px rgba(105, 217, 255, 0.65);
+}
+
+.game-shell {
+  width: min(960px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 22px 0 60px;
+}
+
+.game-heading {
+  text-align: center;
+}
+
+.eyebrow,
+.task-label {
+  margin: 0 0 8px;
+  color: var(--magic-blue);
+  font-family: "Nunito", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 28px;
+  color: var(--gold);
+  font-family: "Cinzel Decorative", serif;
+  font-size: clamp(2.4rem, 8vw, 4.7rem);
+  font-weight: 700;
+  line-height: 1.08;
+  text-shadow: 0 0 22px rgba(105, 217, 255, 0.45);
+}
+
+.status-panel {
+  display: grid;
+  margin-bottom: 18px;
+  padding: 16px 22px;
+  border: 1px solid rgba(242, 193, 78, 0.65);
+  border-radius: 14px;
+  background: rgba(36, 19, 66, 0.78);
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  text-align: center;
+}
+
+.status-panel p {
+  margin-bottom: 0;
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.status-panel strong {
+  font-weight: 700;
+}
+
+.hearts {
+  letter-spacing: 0.15em;
+}
+
+.game-panel,
+.final-screen {
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid var(--gold);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(52, 32, 91, 0.96), rgba(36, 19, 66, 0.97));
+  box-shadow: 0 0 32px rgba(105, 217, 255, 0.22);
+  text-align: center;
+}
+
+.lesson-intro {
+  display: grid;
+  margin-bottom: 28px;
+  padding: 10px 18px;
+  border: 1px solid rgba(242, 193, 78, 0.48);
+  border-radius: 18px;
+  background: rgba(7, 21, 47, 0.42);
+  grid-template-columns: minmax(180px, 200px) minmax(0, 1fr);
+  gap: 28px;
+}
+
+.stacy-panel {
+  display: flex;
+  min-width: 0;
+  padding: 4px;
+  align-items: flex-end;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(105, 217, 255, 0.18), transparent 68%);
+}
+
+.stacy-panel img {
+  display: block;
+  width: min(170px, 100%);
+  height: auto;
+  max-height: 250px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 0 12px rgba(105, 217, 255, 0.38));
+  -webkit-mask-image: radial-gradient(ellipse at center, black 65%, transparent 100%);
+  mask-image: radial-gradient(ellipse at center, black 65%, transparent 100%);
+}
+
+.instruction-panel {
+  display: flex;
+  padding: 28px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.instruction-panel h2 {
+  margin-bottom: 0;
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.game-panel h2,
+.final-screen h2,
+.modal-card h2 {
+  color: var(--gold);
+  font-family: "Cinzel", serif;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ingredients {
+  display: grid;
+  margin: 30px 0;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.ingredient {
+  min-width: 0;
+  min-height: 190px;
+  padding: 12px 12px 16px;
+  border: 2px solid rgba(242, 193, 78, 0.65);
+  border-radius: 16px;
+  color: var(--cream);
+  background: rgba(7, 21, 47, 0.5);
+  cursor: pointer;
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  text-transform: capitalize;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.ingredient:hover {
+  transform: translateY(-3px);
+}
+
+.ingredient:disabled {
+  cursor: default;
+}
+
+.ingredient.correct {
+  border-color: var(--correct);
+  background: rgba(88, 200, 120, 0.32);
+}
+
+.ingredient.wrong {
+  border-color: var(--wrong);
+  background: rgba(166, 79, 91, 0.38);
+}
+
+.ingredient-image {
+  display: block;
+  width: 100%;
+  height: 125px;
+  margin-bottom: 10px;
+  border-radius: 11px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(105, 217, 255, 0.24));
+}
+
+.cauldron-area {
+  color: var(--magic-blue);
+}
+
+.cauldron-image {
+  display: block;
+  width: min(230px, 72vw);
+  aspect-ratio: 1;
+  margin: -10px auto 8px;
+  border-radius: 24px;
+  object-fit: cover;
+  filter: drop-shadow(0 0 18px rgba(105, 217, 255, 0.6));
+}
+
+.magic-bubbles {
+  min-height: 22px;
+}
+
+.feedback {
+  min-height: 30px;
+  margin: 18px 0 0;
+  font-size: 1.3rem;
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+}
+
+.feedback.correct-message {
+  color: var(--correct);
+}
+
+.feedback.wrong-message {
+  color: #ef9aa4;
+}
+
+.final-screen {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.final-screen[hidden],
+.modal[hidden] {
+  display: none;
+}
+
+.reward-icon {
+  font-size: 5rem;
+  filter: drop-shadow(0 0 18px rgba(105, 217, 255, 0.85));
+}
+
+.reward-image {
+  display: block;
+  width: clamp(150px, 18vw, 180px);
+  height: clamp(150px, 18vw, 180px);
+  margin: 0 auto 18px;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 12px rgba(105, 217, 255, 0.72))
+    drop-shadow(0 0 20px rgba(242, 193, 78, 0.35));
+}
+
+.reward {
+  margin: 28px 0;
+  padding: 18px;
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+}
+
+.reward span,
+.reward strong {
+  display: block;
+}
+
+.reward span {
+  margin-bottom: 7px;
+  color: var(--magic-blue);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.main-button {
+  min-width: 150px;
+  color: var(--night-blue);
+  background: var(--gold);
+}
+
+.main-button--secondary {
+  color: var(--cream);
+  background: transparent;
+}
+
+.final-actions {
+  justify-content: center;
+}
+
+.modal {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  padding: 20px;
+  background: rgba(3, 9, 24, 0.82);
+  place-items: center;
+}
+
+.modal-card {
+  width: min(520px, 100%);
+  padding: 30px;
+  border: 1px solid var(--gold);
+  border-radius: 18px;
+  background: var(--deep-purple);
+  box-shadow: 0 0 30px rgba(105, 217, 255, 0.3);
+}
+
+.modal-card ol {
+  padding-left: 24px;
+  line-height: 1.8;
+}
+
+.level-list {
+  margin: 20px 0 24px;
+  padding: 16px;
+  border: 1px solid rgba(242, 193, 78, 0.55);
+  border-radius: 12px;
+  background: rgba(7, 21, 47, 0.35);
+}
+
+.level-list p {
+  margin-bottom: 8px;
+}
+
+.level-list p:last-child {
+  margin-bottom: 0;
+}
+
+.modal-card--centered {
+  text-align: center;
+}
+
+.modal-card--centered .reward-icon {
+  margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .top-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .top-actions {
+    width: 100%;
+  }
+
+  .small-button {
+    flex: 1 1 auto;
+  }
+
+  .game-shell {
+    padding-top: 8px;
+  }
+
+  .status-panel {
+    padding: 14px 8px;
+    font-size: 0.9rem;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ingredients {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ingredient {
+    min-height: 140px;
+    padding: 8px 8px 12px;
+    font-size: 0.78rem;
+  }
+
+  .ingredient-image {
+    height: 90px;
+  }
+
+  .lesson-intro {
+    padding: 10px 12px 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .stacy-panel {
+    padding: 2px 8px 0;
+  }
+
+  .stacy-panel img {
+    width: min(135px, 52vw);
+    height: auto;
+    max-height: 205px;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+
+  .instruction-panel {
+    padding: 18px 12px;
+  }
+
+  .instruction-panel h2 {
+    font-size: clamp(1.25rem, 5vw, 1.7rem);
+  }
+
+  .reward-image {
+    width: clamp(110px, 36vw, 140px);
+    height: clamp(110px, 36vw, 140px);
+  }
+}
+
+@media (max-width: 430px) {
+  .game-panel,
+  .final-screen {
+    padding: 18px 12px;
+  }
+
+  .ingredients {
+    gap: 8px;
+  }
+
+  .ingredient-image {
+    height: 76px;
+  }
+}
+
+@media (min-width: 900px) {
+  body {
+    min-height: 100vh;
+  }
+
+  .top-bar {
+    width: min(1180px, calc(100% - 28px));
+    padding: clamp(8px, 1.5vh, 14px) 0;
+    gap: 12px;
+  }
+
+  .small-button {
+    min-height: 36px;
+    padding: 7px 13px;
+    font-size: 0.82rem;
+  }
+
+  .game-shell {
+    display: flex;
+    width: min(1120px, calc(100% - 28px));
+    min-height: calc(100vh - 64px);
+    padding: 0 0 10px;
+    flex-direction: column;
+  }
+
+  .game-heading .eyebrow {
+    margin-bottom: 3px;
+  }
+
+  h1 {
+    margin-bottom: clamp(7px, 1.2vh, 11px);
+    font-size: clamp(2.1rem, 5vh, 3.15rem);
+  }
+
+  .status-panel {
+    margin-bottom: clamp(7px, 1.1vh, 10px);
+    padding: 9px 18px;
+  }
+
+  .game-panel {
+    display: grid;
+    padding: clamp(12px, 2vh, 18px);
+    grid-template-columns: minmax(0, 1fr) 190px;
+    grid-template-areas:
+      "lesson lesson"
+      "ingredients cauldron"
+      "feedback feedback";
+    align-items: center;
+    column-gap: 18px;
+    row-gap: clamp(5px, 0.9vh, 8px);
+  }
+
+  .lesson-intro {
+    min-height: 0;
+    margin-bottom: 0;
+    padding: 6px 14px;
+    grid-area: lesson;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .stacy-panel {
+    padding: 2px;
+  }
+
+  .stacy-panel img {
+    width: min(145px, 100%);
+    max-height: 218px;
+  }
+
+  .instruction-panel {
+    padding: 14px 20px;
+  }
+
+  .instruction-panel h2 {
+    font-size: clamp(1.3rem, 2.6vh, 1.8rem);
+  }
+
+  .ingredients {
+    margin: 0;
+    grid-area: ingredients;
+    gap: 12px;
+  }
+
+  .ingredient {
+    min-height: 140px;
+    padding: 7px 8px 10px;
+  }
+
+  .ingredient-image {
+    height: clamp(85px, 12vh, 105px);
+    margin-bottom: 5px;
+  }
+
+  .cauldron-area {
+    grid-area: cauldron;
+  }
+
+  .magic-bubbles {
+    height: 14px;
+    min-height: 0;
+    line-height: 1;
+  }
+
+  .cauldron-image {
+    width: clamp(120px, 18vh, 155px);
+    height: clamp(120px, 18vh, 155px);
+    margin: -3px auto 2px;
+  }
+
+  .cauldron-area p {
+    margin-bottom: 0;
+    font-size: 0.82rem;
+  }
+
+  .feedback {
+    min-height: 25px;
+    margin: 0;
+    grid-area: feedback;
+    font-size: 1.1rem;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 850px) {
+  .top-bar {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  h1 {
+    margin-bottom: 6px;
+    font-size: clamp(1.95rem, 4.7vh, 2.6rem);
+  }
+
+  .status-panel {
+    margin-bottom: 6px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .game-panel {
+    padding: 10px 14px;
+    row-gap: 4px;
+  }
+
+  .lesson-intro {
+    grid-template-columns: 165px minmax(0, 1fr);
+  }
+
+  .stacy-panel img {
+    width: min(132px, 100%);
+    max-height: 198px;
+  }
+
+  .ingredient {
+    min-height: 132px;
+  }
+
+  .ingredient-image {
+    height: clamp(80px, 11vh, 92px);
+  }
+
+  .cauldron-image {
+    width: clamp(112px, 17vh, 138px);
+    height: clamp(112px, 17vh, 138px);
+  }
+}
+
+@media (min-width: 900px) and (max-height: 750px) {
+  .school-name {
+    font-size: 1.05rem;
+  }
+
+  .small-button {
+    min-height: 32px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .game-heading .eyebrow {
+    font-size: 0.66rem;
+  }
+
+  .lesson-intro {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+
+  .stacy-panel img {
+    width: min(122px, 100%);
+    max-height: 183px;
+  }
+
+  .ingredient {
+    min-height: 124px;
+  }
+
+  .ingredient-image {
+    height: 78px;
+  }
+
+  .cauldron-image {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    overflow-x: clip;
+  }
+
+  .top-bar,
+  .game-shell {
+    width: 100%;
+    max-width: 100%;
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-left: max(12px, env(safe-area-inset-left));
+  }
+
+  .top-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .top-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .small-button,
+  .enter-button,
+  .main-button {
+    min-height: 44px;
+    white-space: normal;
+  }
+
+  .game-shell {
+    padding-bottom: max(32px, env(safe-area-inset-bottom));
+  }
+
+  h1 {
+    font-size: clamp(2rem, 10vw, 3rem);
+    overflow-wrap: anywhere;
+  }
+
+  .status-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lesson-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stacy-panel img {
+    width: min(140px, 48vw);
+    max-width: 100%;
+    max-height: 210px;
+  }
+
+  .ingredients {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ingredient {
+    min-height: 155px;
+    font-size: 1rem;
+  }
+
+  .ingredient-image {
+    height: 105px;
+  }
+
+  .cauldron-image {
+    width: min(145px, 55vw);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .feedback {
+    min-height: 30px;
+  }
+
+  .modal-card {
+    width: min(100%, calc(100vw - 24px));
+    max-height: 85vh;
+    padding: clamp(20px, 5vw, 28px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .top-bar {
+    gap: 12px;
+  }
+
+  .school-name {
+    font-size: 1.05rem;
+  }
+
+  .game-panel {
+    padding: 18px 12px;
+  }
+
+  .instruction-panel {
+    padding: 15px 10px;
+  }
+
+  .instruction-panel h2 {
+    font-size: clamp(1.2rem, 6vw, 1.55rem);
+  }
+
+  .ingredients {
+    gap: 9px;
+  }
+
+  .ingredient {
+    min-height: 145px;
+    padding: 8px;
+  }
+
+  .ingredient-image {
+    height: 96px;
+  }
+
+  .final-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .top-bar,
+  .game-shell {
+    padding-right: max(9px, env(safe-area-inset-right));
+    padding-left: max(9px, env(safe-area-inset-left));
+  }
+
+  .top-actions,
+  .ingredients {
+    grid-template-columns: 1fr;
+  }
+
+  .ingredient {
+    min-height: 165px;
+  }
+
+  .ingredient-image {
+    height: 120px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  body {
+    overflow-y: auto;
+  }
+
+  .game-shell {
+    min-height: 0;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+  }
+
+  .stacy-panel img {
+    width: 110px;
+    max-height: 165px;
+  }
+}

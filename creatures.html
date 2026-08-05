@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Find magical creatures and practise English at Magic English School.">
+  <title>Magical Creatures | Magic English School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/creatures.css">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="school-name" href="index.html">Magic English School</a>
+    <nav class="top-actions" aria-label="Game controls">
+      <button class="small-button" id="helpButton" type="button">How to Play</button>
+      <button class="small-button" id="soundButton" type="button" aria-pressed="false">
+        <span aria-hidden="true">🔊</span> Sound On
+      </button>
+      <button class="small-button" type="button" data-music-toggle aria-label="Turn background music off">🎵 Music On</button>
+      <a class="small-button" href="index.html">Return to School</a>
+    </nav>
+  </header>
+
+  <main class="game-shell">
+    <section class="game-heading">
+      <p class="eyebrow">Magical Lesson</p>
+      <h1>Magical Creatures</h1>
+    </section>
+
+    <section class="status-panel" aria-label="Game status">
+      <p><strong id="level">Level 1 of 3</strong></p>
+      <p><strong id="progress">Task 1 of 15</strong></p>
+      <p>Score: <strong id="score">0</strong></p>
+      <p class="hearts" id="hearts" aria-label="3 hearts">❤️ ❤️ ❤️</p>
+    </section>
+
+    <section class="game-panel" id="gamePanel">
+      <div class="clue-scene">
+        <div class="stacy-panel">
+          <img src="images/characters/stacy-magical-creatures.png" alt="Stacy with a magical creature">
+        </div>
+        <div class="clue-panel">
+          <p class="task-label">Creature description</p>
+          <h2 id="descriptionText">This creature is blue. It has wings and a long tail.</h2>
+          <button class="listen-button" id="listenButton" type="button">
+            <span aria-hidden="true">🔉</span> Listen
+          </button>
+        </div>
+      </div>
+
+      <div class="creature-cards" id="creatureCards" aria-label="Choose a magical creature"></div>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="final-screen" id="finalScreen" hidden>
+      <img
+        class="reward-image"
+        src="images/artifacts/feather-of-understanding.png"
+        alt="The Feather of Understanding"
+      >
+      <p class="eyebrow">Sanctuary Restored</p>
+      <h2>Congratulations!</h2>
+      <p>You have returned all the magical creatures to the sanctuary.</p>
+      <div class="reward">
+        <span>Magical reward</span>
+        <strong>The Feather of Understanding</strong>
+      </div>
+      <div class="final-actions">
+        <button class="main-button" id="playAgainButton" type="button">Play Again</button>
+        <a class="main-button main-button--secondary" href="index.html">Return to School</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="helpModal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <p class="eyebrow">Game Guide</p>
+      <h2 id="helpTitle">How to Play</h2>
+      <ol>
+        <li>Read or listen to the creature description.</li>
+        <li>Look carefully at the three creatures.</li>
+        <li>Choose the creature that matches the description.</li>
+        <li>You have three hearts in each level.</li>
+        <li>Complete all three levels and collect the Feather of Understanding.</li>
+      </ol>
+      <button class="main-button" id="closeHelpButton" type="button">Close</button>
+    </section>
+  </div>
+
+  <div class="modal" id="levelModal" hidden>
+    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+      <p class="eyebrow">Magical Progress</p>
+      <h2 id="levelModalTitle">Level 1 Complete!</h2>
+      <p id="levelModalText">You have met the magical creatures.</p>
+      <button class="main-button" id="continueButton" type="button">Continue to Level 2</button>
+    </section>
+  </div>
+
+  <div class="modal" id="escapedModal" hidden>
+    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="escapedTitle">
+      <div class="escaped-symbol" aria-hidden="true">🌙</div>
+      <h2 id="escapedTitle">The creatures have escaped again!</h2>
+      <p>Try this level again.</p>
+      <button class="main-button" id="restartLevelButton" type="button">Restart Level</button>
+    </section>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/creatures.js"></script>
+</body>
+</html>

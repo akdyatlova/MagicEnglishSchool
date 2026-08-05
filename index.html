@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Magic English School — a magical English learning adventure.">
+  <title>Magic English School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="magic-sky" aria-hidden="true">
+    <span class="spark spark--1">✦</span>
+    <span class="spark spark--2">·</span>
+    <span class="spark spark--3">✧</span>
+    <span class="spark spark--4">✦</span>
+    <span class="spark spark--5">·</span>
+    <span class="spark spark--6">✧</span>
+  </div>
+
+  <main class="school-home">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Welcome to</p>
+        <div class="title-lockup">
+          <span class="title-spark title-spark--left" aria-hidden="true">✦</span>
+          <h1>Magic English School</h1>
+          <span class="title-spark title-spark--right" aria-hidden="true">✦</span>
+        </div>
+        <div class="title-ornament" aria-hidden="true">
+          <span></span>
+          <b>✧</b>
+          <span></span>
+        </div>
+        <h2>Stacy’s Magical English Quest</h2>
+        <p class="intro">
+          Complete the lessons, collect the magical treasures and save the School of Magic
+        </p>
+        <button
+          class="home-music-button"
+          type="button"
+          data-music-toggle
+          aria-label="Turn background music off"
+        >🎵 Music On</button>
+      </div>
+
+      <figure class="hero-stacy">
+        <img
+          src="images/characters/stacy-home.png"
+          alt="Stacy, a student witch at Magic English School"
+        >
+      </figure>
+    </header>
+
+    <section class="door-hall" aria-labelledby="doorHallTitle">
+      <div class="hall-heading">
+        <span aria-hidden="true">✦</span>
+        <h2 id="doorHallTitle">Choose a magical door and begin your quest.</h2>
+        <span aria-hidden="true">✦</span>
+      </div>
+
+      <div class="classrooms">
+        <article class="magic-door magic-door--potion">
+          <div class="door-face">
+            <span class="door-number">Lesson 01</span>
+            <div class="door-symbol" aria-hidden="true">
+              <img src="images/objects/cauldron.png" alt="">
+            </div>
+            <h3>Potion Classroom</h3>
+            <p>Mix enchanted ingredients and learn magical English words.</p>
+            <div class="door-actions">
+              <button class="enter-button" type="button">Enter Classroom</button>
+              <details class="door-guide">
+                <summary>How to Play</summary>
+                <p>Read each clue and choose the correct ingredient for the potion.</p>
+              </details>
+            </div>
+          </div>
+        </article>
+
+        <article class="magic-door magic-door--spells">
+          <div class="door-face">
+            <span class="door-number">Lesson 02</span>
+            <div class="door-symbol" aria-hidden="true">📖</div>
+            <h3>Sentence Spells</h3>
+            <p>Combine words and create powerful sentence spells.</p>
+            <div class="door-actions">
+              <button class="enter-button sentence-button" type="button">Enter Classroom</button>
+              <details class="door-guide">
+                <summary>How to Play</summary>
+                <p>Put enchanted words in the correct order to restore each sentence spell.</p>
+              </details>
+            </div>
+          </div>
+        </article>
+
+        <article class="magic-door magic-door--creatures">
+          <div class="door-face">
+            <span class="door-number">Lesson 03</span>
+            <div class="door-symbol" aria-hidden="true">🪶</div>
+            <h3>Magical Creatures</h3>
+            <p>Meet magical friends and discover their English names.</p>
+            <div class="door-actions">
+              <button class="enter-button creatures-button" type="button">Enter Classroom</button>
+              <details class="door-guide">
+                <summary>How to Play</summary>
+                <p>Read or listen to each clue and find the matching magical creature.</p>
+              </details>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="treasure-progress" aria-labelledby="treasureTitle">
+      <div class="treasure-heading">
+        <p class="eyebrow">Your magical collection</p>
+        <h2 id="treasureTitle">Treasures of the School</h2>
+      </div>
+      <div class="treasures">
+        <div class="treasure" data-artifact="crystal-of-vocabulary">
+          <img src="images/artifacts/crystal-of-vocabulary.png" alt="">
+          <p>Crystal of Vocabulary</p>
+        </div>
+        <div class="treasure" data-artifact="rune-of-grammar">
+          <img src="images/artifacts/rune-of-grammar.png" alt="">
+          <p>Rune of Grammar</p>
+        </div>
+        <div class="treasure" data-artifact="feather-of-understanding">
+          <img src="images/artifacts/feather-of-understanding.png" alt="">
+          <p>Feather of Understanding</p>
+        </div>
+      </div>
+      <div class="final-invitation" id="finalInvitation" hidden>
+        <p>All three relics are yours.<br>The school barrier is waiting for you.</p>
+        <a class="restore-magic-button" href="final.html">Restore the Magic</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

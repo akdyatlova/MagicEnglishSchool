@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Restore magical sentences in Sentence Spells at Magic English School.">
+  <title>Sentence Spells | Magic English School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/sentence.css">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="school-name" href="index.html">Magic English School</a>
+    <nav class="top-actions" aria-label="Game controls">
+      <button class="small-button" id="helpButton" type="button">How to Play</button>
+      <button class="small-button" id="soundButton" type="button" aria-pressed="false">
+        <span aria-hidden="true">🔊</span> Sound On
+      </button>
+      <button class="small-button" type="button" data-music-toggle aria-label="Turn background music off">🎵 Music On</button>
+      <a class="small-button" href="index.html">Return to School</a>
+    </nav>
+  </header>
+
+  <main class="game-shell">
+    <section class="game-heading">
+      <p class="eyebrow">Magical Lesson</p>
+      <h1>Sentence Spells</h1>
+      <p class="story">The words in the ancient spellbook are mixed up. Help Stacy restore every spell.</p>
+    </section>
+
+    <section class="status-panel" aria-label="Game status">
+      <p><strong id="level">Level 1 of 3</strong></p>
+      <p><strong id="progress">Task 1 of 15</strong></p>
+      <p>Score: <strong id="score">0</strong></p>
+      <p class="hearts" id="hearts" aria-label="3 hearts">❤️ ❤️ ❤️</p>
+    </section>
+
+    <section class="game-panel" id="gamePanel">
+      <div class="lesson-scene">
+        <div class="stacy-panel">
+          <img src="images/characters/stacy-sentence-spells.png" alt="Stacy reading a book of spells">
+        </div>
+        <div class="book-panel">
+          <div class="book-symbol" aria-hidden="true">📖</div>
+          <p class="task-label">Spellbook instruction</p>
+          <h2 id="taskText">Build the sentence.</h2>
+        </div>
+      </div>
+
+      <div class="spell-workspace">
+        <p class="section-label">Mixed-up words</p>
+        <div class="word-bank" id="wordBank" aria-label="Available words"></div>
+
+        <p class="section-label">Your spell</p>
+        <div class="answer-line" id="answerLine" aria-label="Your sentence" aria-live="polite">
+          <span class="answer-placeholder">Choose the words in order…</span>
+        </div>
+
+        <div class="spell-actions">
+          <button class="action-button action-button--primary" id="checkButton" type="button">Check Spell</button>
+          <button class="action-button" id="undoButton" type="button">Undo</button>
+          <button class="action-button" id="clearButton" type="button">Clear</button>
+        </div>
+
+        <div class="spark-burst" id="sparkBurst" aria-hidden="true">✦ ✧ ✦</div>
+        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="final-screen" id="finalScreen" hidden>
+      <img class="reward-image" src="images/artifacts/rune-of-grammar.png" alt="The Rune of Grammar">
+      <p class="eyebrow">All Spells Restored</p>
+      <h2>Congratulations!</h2>
+      <p>You have restored the Book of Spells.</p>
+      <div class="reward">
+        <span>Magical reward</span>
+        <strong>The Rune of Grammar</strong>
+      </div>
+      <div class="final-actions">
+        <button class="main-button" id="playAgainButton" type="button">Play Again</button>
+        <a class="main-button main-button--secondary" href="index.html">Return to School</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="helpModal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <p class="eyebrow">Game Guide</p>
+      <h2 id="helpTitle">How to Play</h2>
+      <ol>
+        <li>Read the task.</li>
+        <li>Click the words in the correct order.</li>
+        <li>Use Undo or Clear if you make a mistake.</li>
+        <li>Click Check Spell to test your sentence.</li>
+        <li>Complete three levels and collect the Rune of Grammar.</li>
+      </ol>
+      <button class="main-button" id="closeHelpButton" type="button">Close</button>
+    </section>
+  </div>
+
+  <div class="modal" id="levelModal" hidden>
+    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+      <p class="eyebrow">Magical Progress</p>
+      <h2 id="levelModalTitle">Level 1 Complete!</h2>
+      <p id="levelModalText">You have learned to build simple sentences.</p>
+      <button class="main-button" id="continueButton" type="button">Continue to Level 2</button>
+    </section>
+  </div>
+
+  <div class="modal" id="lostPowerModal" hidden>
+    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="lostPowerTitle">
+      <div class="lost-symbol" aria-hidden="true">📜</div>
+      <h2 id="lostPowerTitle">The spell has lost its power!</h2>
+      <p>Try this level again.</p>
+      <button class="main-button" id="restartLevelButton" type="button">Restart Level</button>
+    </section>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/sentence.js"></script>
+</body>
+</html>

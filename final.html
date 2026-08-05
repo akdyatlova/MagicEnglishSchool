@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Restore the magic of Magic English School with the three relics.">
+  <title>The Final Spell | Magic English School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/final.css">
+</head>
+<body>
+  <header class="top-bar">
+    <a class="school-name" href="index.html">Magic English School</a>
+    <div class="top-actions">
+      <button class="small-button" type="button" data-music-toggle aria-label="Turn background music off">🎵 Music On</button>
+      <a class="small-button" href="index.html">Return to School</a>
+    </div>
+  </header>
+
+  <main class="final-shell">
+    <section class="page-heading">
+      <p class="eyebrow">The School's Last Hope</p>
+      <h1>The Final Spell</h1>
+    </section>
+
+    <section class="locked-panel" id="lockedPanel" hidden>
+      <div class="lock-symbol" aria-hidden="true">✦</div>
+      <h2>The final spell is not ready yet.</h2>
+      <p>Complete all three lessons and collect every relic.</p>
+      <a class="main-button" href="index.html">Return to School</a>
+    </section>
+
+    <section class="ritual-panel" id="ritualPanel" hidden>
+      <div class="ritual-intro">
+        <img class="final-stacy" src="images/characters/stacy-home.png" alt="Stacy, a student witch at Magic English School">
+        <div>
+          <p class="eyebrow">Final Mission</p>
+          <h2>The school barrier is fading.</h2>
+          <p>Activate the three relics and complete the final spell.</p>
+          <p class="order-note">Choose them in order: Crystal, Rune, then Feather.</p>
+        </div>
+      </div>
+
+      <div class="magic-circle" id="magicCircle" aria-label="The school magic barrier">
+        <div class="circle-ring circle-ring--outer"></div>
+        <div class="circle-ring circle-ring--inner"></div>
+        <div class="barrier-core">✦</div>
+        <div class="dark-mist"></div>
+        <div class="barrier-particles" aria-hidden="true">
+          <span>✦</span><span>·</span><span>✧</span><span>✦</span><span>·</span><span>✧</span>
+        </div>
+      </div>
+
+      <div class="relic-controls" aria-label="Activate the relics in order">
+        <button class="relic-button relic-button--crystal" type="button" data-relic-step="0" aria-label="Activate the Crystal of Vocabulary">
+          <img src="images/artifacts/crystal-of-vocabulary.png" alt="">
+          <span>Crystal of Vocabulary</span>
+          <small>First relic</small>
+        </button>
+        <button class="relic-button relic-button--rune" type="button" data-relic-step="1" aria-label="Activate the Rune of Grammar" disabled>
+          <img src="images/artifacts/rune-of-grammar.png" alt="">
+          <span>Rune of Grammar</span>
+          <small>Second relic</small>
+        </button>
+        <button class="relic-button relic-button--feather" type="button" data-relic-step="2" aria-label="Activate the Feather of Understanding" disabled>
+          <img src="images/artifacts/feather-of-understanding.png" alt="">
+          <span>Feather of Understanding</span>
+          <small>Third relic</small>
+        </button>
+      </div>
+
+      <div class="spell-lines" aria-live="polite">
+        <p data-spell-line="0" hidden>Words give magic power.</p>
+        <p data-spell-line="1" hidden>Grammar gives magic form.</p>
+        <p data-spell-line="2" hidden>Understanding brings magic to life.</p>
+      </div>
+    </section>
+
+    <section class="completion-panel" id="completionPanel" hidden>
+      <p class="eyebrow">The Barrier Shines Again</p>
+      <h2>Magic Restored!</h2>
+      <p class="victory-line">You saved Magic English School!</p>
+      <div class="completed-relics" aria-label="The three restored relics">
+        <img src="images/artifacts/crystal-of-vocabulary.png" alt="The Crystal of Vocabulary">
+        <img src="images/artifacts/rune-of-grammar.png" alt="The Rune of Grammar">
+        <img src="images/artifacts/feather-of-understanding.png" alt="The Feather of Understanding">
+      </div>
+      <div class="final-words">
+        <p>Words gave the magic power.</p>
+        <p>Grammar gave the magic form.</p>
+        <p>Understanding brought the magic to life.</p>
+      </div>
+      <p class="guardian-text">You are now a Guardian of English Magic.</p>
+      <div class="guardian-medal" aria-label="Guardian of English Magic medal">
+        <span aria-hidden="true">★</span>
+        <strong>Guardian of<br>English Magic</strong>
+      </div>
+      <div class="final-actions">
+        <a class="main-button" href="index.html">Return to School</a>
+        <button class="main-button main-button--secondary" id="playAgainButton" type="button">Play Again</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="confirmModal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Start a new adventure?</h2>
+      <p>Your current relics and game progress will be cleared.</p>
+      <div class="modal-actions">
+        <button class="main-button" id="confirmRestartButton" type="button">Start New Adventure</button>
+        <button class="main-button main-button--secondary" id="cancelRestartButton" type="button">Cancel</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/final.js"></script>
+</body>
+</html>
