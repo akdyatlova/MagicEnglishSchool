@@ -335,8 +335,7 @@ h1 {
   color: var(--magic-blue);
 }
 
-.cauldron-area::before,
-.cauldron-area::after {
+.cauldron-area::before {
   position: absolute;
   z-index: 2;
   left: 50%;
@@ -353,15 +352,6 @@ h1 {
   background: radial-gradient(ellipse, rgba(173, 72, 211, 0.76), rgba(255, 82, 111, 0.28) 48%, transparent 72%);
   content: "";
   filter: blur(7px);
-}
-
-.cauldron-area::after {
-  top: 42%;
-  color: #ffb0bd;
-  content: "╱╲";
-  font-size: 3rem;
-  font-weight: 800;
-  text-shadow: 0 0 9px #ff526f;
 }
 
 .cauldron-image {
@@ -388,13 +378,18 @@ h1 {
 }
 
 .cauldron-area.is-unstable {
-  animation: cauldron-shake 0.12s linear 5;
+  animation: cauldron-wobble 0.68s ease-out both;
 }
 
 .cauldron-area.is-unstable::before,
-.cauldron-area.is-cracked::after,
 .cauldron-area.exploded::before {
   opacity: 1;
+}
+
+.cauldron-area.is-unstable::before {
+  width: 105px;
+  height: 78px;
+  animation: angry-smoke 0.68s ease-out both;
 }
 
 .cauldron-area.exploded::before {
@@ -407,9 +402,18 @@ h1 {
   to { transform: translateY(-7px) scale(1.08); text-shadow: 0 0 12px #7fffd4; }
 }
 
-@keyframes cauldron-shake {
-  25% { transform: translateX(-5px) rotate(-1deg); }
-  75% { transform: translateX(5px) rotate(1deg); }
+@keyframes cauldron-wobble {
+  15% { transform: translateX(-7px) rotate(-2deg); }
+  30% { transform: translateX(7px) rotate(2deg); }
+  45% { transform: translate(-5px, -8px) rotate(-1deg); }
+  62% { transform: translateX(4px) rotate(1deg); }
+  78% { transform: translateX(-2px); }
+  100% { transform: none; }
+}
+
+@keyframes angry-smoke {
+  from { transform: translate(-50%, 24px) scale(0.45); }
+  to { transform: translate(-50%, -18px) scale(1.2); opacity: 0; }
 }
 
 @keyframes safe-smoke {

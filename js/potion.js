@@ -49,7 +49,7 @@ const elements = {
   collectCrystal: $("#collectCrystalButton")
 };
 
-const TASK_SECONDS = 20;
+const GAME_TIME = 30;
 const CORRECT_POINTS = 100;
 const MAX_LIVES = 3;
 const BEST_SCORE_KEY = "magicEnglishPotionBestScore";
@@ -57,11 +57,13 @@ const BEST_SCORE_KEY = "magicEnglishPotionBestScore";
 let currentTaskIndex = 0;
 let score = 0;
 let lives = MAX_LIVES;
-let secondsRemaining = TASK_SECONDS;
+let secondsRemaining = GAME_TIME;
 let phase = "ready";
 let selectedIngredient = null;
 let countdownTimer = null;
 let transitionTimer = null;
+let choiceUnlockTimer = null;
+let choiceLocked = false;
 let resumeAfterHelp = false;
 let soundEnabled = true;
 let audioContext = null;
@@ -76,22 +78,27 @@ function clearTransitionTimer() {
   transitionTimer = null;
 }
 
+function clearChoiceUnlockTimer() {
+  if (choiceUnlockTimer !== null) window.clearTimeout(choiceUnlockTimer);
+  choiceUnlockTimer = null;
+}
+
 function updateCountdown() {
   elements.time.textContent = secondsRemaining;
   elements.timer.setAttribute("aria-label", `${secondsRemaining} seconds remaining on the total run timer`);
-  elements.timer.classList.toggle("timer-warning", secondsRemaining <= 10 && secondsRemaining > 5);
+  elements.timer.classList.toggle("timer-warning", secondsRemaining <= 15 && secondsRemaining > 5);
   elements.timer.classList.toggle("timer-danger", secondsRemaining <= 5 && secondsRemaining > 0);
   elements.timer.classList.toggle("timer-empty", secondsRemaining === 0);
 }
 
 function startCountdown(reset = false) {
   stopCountdown();
-  if (reset) secondsRemaining = TASK_SECONDS;
+  if (reset) secondsRemaining = GAME_TIME;
   updateCountdown();
   if (phase !== "playing") return;
 
   countdownTimer = window.setInterval(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" && phase !== "transition") return;
     secondsRemaining = Math.max(0, secondsRemaining - 1);
     updateCountdown();
     if (secondsRemaining === 0) handleTimeOut();
@@ -99,9 +106,10 @@ function startCountdown(reset = false) {
 }
 
 function handleTimeOut() {
-  if (phase !== "playing") return;
+  if (phase !== "playing" && phase !== "transition") return;
   phase = "time-up";
   stopCountdown();
+  clearTransitionTimer();
   updateControls();
   lives = Math.max(0, lives - 1);
   updateLives();
@@ -134,6 +142,8 @@ function renderTask() {
   elements.feedback.className = "feedback";
   elements.ingredients.innerHTML = "";
   selectedIngredient = null;
+  choiceLocked = false;
+  clearChoiceUnlockTimer();
 
   shuffleOptions(task.options).forEach((ingredientName) => {
     const button = document.createElement("button");
@@ -151,7 +161,7 @@ function renderTask() {
 }
 
 function handleIngredientChoice(event) {
-  if (phase !== "playing") return;
+  if (phase !== "playing" || choiceLocked) return;
   selectedIngredient = event.currentTarget.dataset.ingredient;
   if (selectedIngredient === tasks[currentTaskIndex].answer) handleCorrectAnswer();
   else handleWrongAnswer();
@@ -163,11 +173,11 @@ function updateControls() {
 }
 
 function handleCorrectAnswer() {
+  choiceLocked = true;
   phase = "transition";
-  stopCountdown();
   updateControls();
   elements.ingredients.querySelector(`[data-ingredient="${selectedIngredient}"]`)?.classList.add("correct");
-  elements.feedback.innerHTML = `<strong>PERFECT POTION!</strong><br>+${CORRECT_POINTS} points`;
+  elements.feedback.innerHTML = `<strong>CORRECT INGREDIENT!</strong><br>+${CORRECT_POINTS} points`;
   elements.feedback.className = "feedback correct-message";
   score += CORRECT_POINTS;
   elements.score.textContent = score;
@@ -190,30 +200,37 @@ function handleCorrectAnswer() {
 }
 
 function handleWrongAnswer() {
-  phase = "transition";
-  stopCountdown();
-  updateControls();
+  const selectedButton = elements.ingredients.querySelector(`[data-ingredient="${selectedIngredient}"]`);
+  if (!selectedButton || selectedButton.disabled) return;
+  selectedButton.disabled = true;
+  choiceLocked = true;
+  clearChoiceUnlockTimer();
+  choiceUnlockTimer = window.setTimeout(() => {
+    choiceUnlockTimer = null;
+    if (phase === "playing") choiceLocked = false;
+  }, 250);
   lives = Math.max(0, lives - 1);
   updateLives();
-  elements.ingredients.querySelector(`[data-ingredient="${selectedIngredient}"]`)?.classList.add("wrong");
-  elements.feedback.innerHTML = "<strong>THE POTION IS UNSTABLE!</strong><br>One life was lost.<br>Try the same spell again.";
+  selectedButton.classList.add("wrong");
+  elements.feedback.innerHTML = "<strong>WRONG INGREDIENT!</strong><br>One life was lost.";
   elements.feedback.className = "feedback wrong-message";
   setCauldronState(lives === 0 ? "broken" : "unstable");
   playSound("wrong");
   window.magicSchoolMusic?.restore();
 
   clearTransitionTimer();
+  if (lives === 0) {
+    phase = "transition";
+    stopCountdown();
+    updateControls();
+  }
   transitionTimer = window.setTimeout(() => {
     transitionTimer = null;
     if (lives === 0) {
       showDefeat();
       return;
     }
-    clearSelection();
     setCauldronState("normal");
-    phase = "playing";
-    updateControls();
-    startCountdown(false);
   }, 800);
 }
 
@@ -227,14 +244,14 @@ function clearSelection() {
 function setCauldronState(state) {
   elements.cauldron.classList.remove("is-success", "is-unstable", "is-cracked", "exploded");
   if (state === "success") elements.cauldron.classList.add("is-success");
-  if (state === "unstable") elements.cauldron.classList.add("is-unstable", "is-cracked");
+  if (state === "unstable") elements.cauldron.classList.add("is-unstable");
   if (state === "time-up" || state === "broken") elements.cauldron.classList.add("is-cracked", "exploded");
 }
 
 function continueBrewing() {
   if (phase !== "time-up" || lives === 0) return;
   elements.timeUp.hidden = true;
-  secondsRemaining = TASK_SECONDS;
+  secondsRemaining = GAME_TIME;
   clearSelection();
   setCauldronState("normal");
   elements.feedback.textContent = "";
@@ -297,11 +314,13 @@ function showVictory() {
 function resetGame() {
   stopCountdown();
   clearTransitionTimer();
+  clearChoiceUnlockTimer();
   currentTaskIndex = 0;
   score = 0;
   lives = MAX_LIVES;
-  secondsRemaining = TASK_SECONDS;
+  secondsRemaining = GAME_TIME;
   selectedIngredient = null;
+  choiceLocked = false;
   phase = "ready";
   resumeAfterHelp = false;
   elements.score.textContent = score;
@@ -403,6 +422,7 @@ document.addEventListener("keydown", (event) => { if (event.key === "Escape" && 
 window.addEventListener("beforeunload", () => {
   stopCountdown();
   clearTransitionTimer();
+  clearChoiceUnlockTimer();
   window.magicSchoolMusic?.restore();
 });
 
