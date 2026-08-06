@@ -30,13 +30,22 @@
     </section>
 
     <section class="status-panel" aria-label="Game status">
-      <p><strong id="level">Level 1 of 3</strong></p>
       <p><strong id="progress">Task 1 of 15</strong></p>
       <p>Score: <strong id="score">0</strong></p>
-      <p class="hearts" id="hearts" aria-label="3 hearts">❤️ ❤️ ❤️</p>
-      <p class="round-timer" id="roundTimer" aria-label="4 seconds remaining">
-        <span aria-hidden="true">⏳</span> Time: <strong id="timeValue">4</strong>s
+      <p class="lives-status">Lives: <strong id="livesValue">3 of 3</strong><span class="hearts" id="hearts" aria-hidden="true">❤️ ❤️ ❤️</span></p>
+      <p class="round-timer" id="roundTimer" aria-label="20 seconds remaining">
+        <small>TOTAL TIME</small>
+        <span><span aria-hidden="true">⏳</span> Time: <strong id="timeValue">20</strong> seconds</span>
       </p>
+    </section>
+
+    <section class="start-screen" id="startScreen">
+      <p class="eyebrow">POTION RUSH</p>
+      <h2>POTION RUSH</h2>
+      <p>Complete all 15 potion spells before your three lives are lost.</p>
+      <p>You have one 20-second timer for the whole run.</p>
+      <p>A wrong spell costs one life.<br>If time runs out, the cauldron cracks and you lose one life.</p>
+      <button class="main-button" id="startButton" type="button">START BREWING</button>
     </section>
 
     <section class="game-panel" id="gamePanel">
@@ -52,7 +61,7 @@
 
       <div class="ingredients" id="ingredients" aria-label="Choose an ingredient"></div>
 
-      <div class="cauldron-area" aria-label="Magic cauldron">
+      <div class="cauldron-area" id="cauldronArea" aria-label="Magic cauldron">
         <div class="magic-bubbles" aria-hidden="true">✦　·　✧</div>
         <img class="cauldron-image" src="images/objects/cauldron.png" alt="A bubbling magic cauldron">
         <p>Magic Cauldron</p>
@@ -64,15 +73,39 @@
     <section class="final-screen" id="finalScreen" hidden>
       <img class="reward-image" src="images/artifacts/crystal-of-vocabulary.png" alt="The Crystal of Vocabulary">
       <p class="eyebrow">Quest Complete</p>
-      <h2>Congratulations!</h2>
-      <p>You have brewed the Potion of Knowledge.</p>
+      <h2>POTION MASTER!</h2>
+      <p>You completed all 15 potion spells.</p>
       <div class="reward">
         <span>Magical reward</span>
         <strong>The Crystal of Vocabulary</strong>
       </div>
+      <div class="result-summary">
+        <p>Final score: <strong id="finalScore">0</strong></p>
+        <p>Lives remaining: <strong id="finalLives">0</strong></p>
+        <p>Best result: <strong id="bestScore">0</strong></p>
+      </div>
+      <h3>THE NEXT DOOR IS OPEN!</h3>
+      <p>The Crystal of Vocabulary has awakened the door to Sentence Spells.</p>
       <div class="final-actions">
-        <button class="main-button" id="playAgainButton" type="button">Play Again</button>
-        <a class="main-button main-button--secondary" href="index.html">Return to School</a>
+        <button class="main-button" id="collectCrystalButton" type="button">COLLECT THE CRYSTAL</button>
+        <a class="main-button" href="sentence.html">ENTER SENTENCE SPELLS</a>
+        <button class="main-button main-button--secondary" id="playAgainButton" type="button">PLAY AGAIN</button>
+        <a class="main-button main-button--secondary" href="index.html">RETURN TO SCHOOL</a>
+      </div>
+    </section>
+
+    <section class="final-screen defeat-screen" id="defeatScreen" hidden>
+      <div class="broken-cauldron" aria-hidden="true">🧪</div>
+      <p class="eyebrow">The brewing run has ended</p>
+      <h2>THE CAULDRON IS BROKEN</h2>
+      <p>All three lives are gone.</p>
+      <div class="result-summary">
+        <p>You completed: <strong id="defeatProgress">Task 0 of 15</strong></p>
+        <p>Score: <strong id="defeatScore">0</strong></p>
+      </div>
+      <div class="final-actions">
+        <button class="main-button" id="tryAgainButton" type="button">TRY AGAIN</button>
+        <a class="main-button main-button--secondary" href="index.html">RETURN TO SCHOOL</a>
       </div>
     </section>
   </main>
@@ -82,37 +115,23 @@
       <p class="eyebrow">Game Guide</p>
       <h2 id="helpTitle">How to Play</h2>
       <ol>
-        <li>Read the magical instruction.</li>
-        <li>Choose the correct ingredient.</li>
-        <li>Click it to add it to the cauldron.</li>
-        <li>Choose the ingredient before the 4-second timer runs out.</li>
-        <li>You have three hearts in each level.</li>
-        <li>Complete three levels and collect the Crystal of Vocabulary.</li>
+        <li>You have one 20-second timer for the whole run.</li>
+        <li>A correct spell moves you to the next task without resetting the timer.</li>
+        <li>A wrong spell costs one life.</li>
+        <li>If time runs out, you lose one life and restart the timer from 20 seconds.</li>
+        <li>Complete all 15 spells before all three lives are lost.</li>
       </ol>
-      <div class="level-list">
-        <p><strong>Level 1:</strong> Basic Ingredients</p>
-        <p><strong>Level 2:</strong> Ingredient Properties</p>
-        <p><strong>Level 3:</strong> Advanced Magic</p>
-      </div>
       <button class="main-button" id="closeHelpButton" type="button">Close</button>
     </section>
   </div>
 
-  <div class="modal" id="levelModal" hidden>
-    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
-      <p class="eyebrow">Magical Progress</p>
-      <h2 id="levelModalTitle">Level 1 Complete!</h2>
-      <p id="levelModalText">You have learned the basic ingredients.</p>
-      <button class="main-button" id="continueButton" type="button">Continue to Level 2</button>
-    </section>
-  </div>
-
-  <div class="modal" id="lostMagicModal" hidden>
-    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="lostMagicTitle">
-      <p class="reward-icon" aria-hidden="true">🧪</p>
-      <h2 id="lostMagicTitle">The potion has lost its magic!</h2>
-      <p>Try this level again.</p>
-      <button class="main-button" id="restartLevelButton" type="button">Restart Level</button>
+  <div class="modal" id="timeUpModal" hidden>
+    <section class="modal-card modal-card--centered time-up-card" role="dialog" aria-modal="true" aria-labelledby="timeUpTitle">
+      <p class="reward-icon" aria-hidden="true">💥</p>
+      <h2 id="timeUpTitle">TIME IS UP!</h2>
+      <p>The cauldron cracked and one life was lost.</p>
+      <button class="main-button" id="continueBrewingButton" type="button">CONTINUE BREWING</button>
+      <button class="main-button" id="viewResultsButton" type="button" hidden>VIEW RESULTS</button>
     </section>
   </div>
 

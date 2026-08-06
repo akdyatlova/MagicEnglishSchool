@@ -31,46 +31,35 @@ const creatures = {
   "Rainbow Slime": { image: "images/creatures/rainbow-slime.png", glow: "#ff8fd8" }
 };
 
-const levelMessages = [
-  "You have met the magical creatures.",
-  "You can understand creature features.",
-  ""
-];
-
-const levelElement = document.querySelector("#level");
-const progressElement = document.querySelector("#progress");
-const scoreElement = document.querySelector("#score");
-const heartsElement = document.querySelector("#hearts");
-const descriptionText = document.querySelector("#descriptionText");
-const creatureCards = document.querySelector("#creatureCards");
-const feedback = document.querySelector("#feedback");
-const gamePanel = document.querySelector("#gamePanel");
-const finalScreen = document.querySelector("#finalScreen");
-const helpModal = document.querySelector("#helpModal");
-const levelModal = document.querySelector("#levelModal");
-const escapedModal = document.querySelector("#escapedModal");
-const helpButton = document.querySelector("#helpButton");
-const closeHelpButton = document.querySelector("#closeHelpButton");
-const soundButton = document.querySelector("#soundButton");
-const listenButton = document.querySelector("#listenButton");
-const playAgainButton = document.querySelector("#playAgainButton");
-const continueButton = document.querySelector("#continueButton");
-const restartLevelButton = document.querySelector("#restartLevelButton");
-const levelModalTitle = document.querySelector("#levelModalTitle");
-const levelModalText = document.querySelector("#levelModalText");
+const $ = (selector) => document.querySelector(selector);
+const elements = {
+  progress: $("#progress"), score: $("#score"), lights: $("#hearts"), streak: $("#rescueStreak"),
+  cards: $("#creatureCards"), feedback: $("#feedback"), status: $("#listeningStatus"),
+  listen: $("#listenButton"), visual: $("#soundVisual"), fallback: $("#speechFallback"),
+  textFallback: $("#textFallback"), fallbackDescription: $("#fallbackDescription"),
+  tryListening: $("#tryListeningButton"), useText: $("#useTextFallbackButton"),
+  game: $("#gamePanel"), final: $("#finalScreen"), help: $("#helpModal"),
+  escaped: $("#escapedModal"), live: $("#liveMessage"), sound: $("#soundButton"),
+  locked: $("#lockedPanel"), rescueSlots: $("#rescueSlots"), moonlight: $("#moonlightVision")
+};
 
 let currentTaskIndex = 0;
 let score = 0;
-let hearts = 3;
-let levelStartScore = 0;
+let sanctuaryLight = 3;
+let rescueStreak = 0;
+let rescuedCount = 0;
 let soundEnabled = true;
 let audioContext = null;
 let nextTaskTimer = null;
 let activeUtterance = null;
-
-function currentLevel() {
-  return Math.floor(currentTaskIndex / 5);
-}
+let speechToken = 0;
+let speechWatchdog = null;
+let hasListened = false;
+let listeningCount = 0;
+let isListening = false;
+let textFallbackUsed = false;
+let taskLocked = false;
+const BEST_SCORE_KEY = "magicEnglishCreaturesBestScore";
 
 function shuffle(options) {
   const result = [...options];
@@ -81,175 +70,286 @@ function shuffle(options) {
   return result;
 }
 
-function renderTask() {
-  const task = tasks[currentTaskIndex];
-  stopSpeech();
-  descriptionText.textContent = task.description;
-  levelElement.textContent = `Level ${currentLevel() + 1} of 3`;
-  progressElement.textContent = `Task ${currentTaskIndex + 1} of ${tasks.length}`;
-  feedback.textContent = "";
-  feedback.className = "feedback";
-  creatureCards.innerHTML = "";
+function announce(message) {
+  elements.live.textContent = "";
+  window.requestAnimationFrame(() => { elements.live.textContent = message; });
+}
 
-  shuffle(task.options).forEach((creatureName) => {
+function currentReward() {
+  if (textFallbackUsed) return 50;
+  return Math.max(50, 150 - Math.max(0, listeningCount - 1) * 20);
+}
+
+function renderTask() {
+  stopSpeech();
+  window.clearTimeout(nextTaskTimer);
+  hasListened = false;
+  listeningCount = 0;
+  isListening = false;
+  textFallbackUsed = false;
+  taskLocked = false;
+  elements.progress.textContent = `Rescue ${currentTaskIndex + 1} of ${tasks.length}`;
+  elements.feedback.textContent = "";
+  elements.feedback.className = "feedback";
+  elements.status.textContent = "Listen to the magical clue.";
+  elements.listen.textContent = "LISTEN TO THE CLUE";
+  elements.listen.disabled = false;
+  elements.visual.classList.remove("is-listening");
+  elements.fallback.hidden = true;
+  elements.textFallback.hidden = true;
+  elements.fallbackDescription.textContent = "";
+  elements.cards.innerHTML = "";
+
+  shuffle(tasks[currentTaskIndex].options).forEach((creatureName) => {
     const details = creatures[creatureName];
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "creature-card";
+    button.className = "creature-card is-locked";
     button.dataset.creature = creatureName;
     button.style.setProperty("--creature-glow", details.glow);
+    button.disabled = true;
+    button.setAttribute("aria-label", creatureName);
     button.innerHTML = `
       <img class="creature-image" src="${details.image}" alt="">
       <span class="creature-name">${creatureName}</span>
     `;
     button.addEventListener("click", handleCreatureChoice);
-    creatureCards.append(button);
+    elements.cards.append(button);
   });
 }
 
+function setCardsListeningLocked(locked) {
+  elements.cards.querySelectorAll("button").forEach((button) => {
+    button.classList.toggle("is-locked", locked);
+    button.disabled = locked || taskLocked || button.classList.contains("wrong");
+  });
+}
+
+function finishListening(token) {
+  if (token !== speechToken || !activeUtterance) return;
+  window.clearTimeout(speechWatchdog);
+  speechWatchdog = null;
+  activeUtterance = null;
+  isListening = false;
+  hasListened = true;
+  listeningCount += 1;
+  window.magicSchoolMusic?.restore();
+  elements.visual.classList.remove("is-listening");
+  elements.status.textContent = "Choose the creature.";
+  elements.listen.textContent = "LISTEN AGAIN";
+  elements.listen.disabled = false;
+  setCardsListeningLocked(false);
+  announce("Choose the creature.");
+}
+
+function showSpeechFailure(token) {
+  if (token !== speechToken || !isListening) return;
+  window.clearTimeout(speechWatchdog);
+  speechWatchdog = null;
+  activeUtterance = null;
+  isListening = false;
+  window.magicSchoolMusic?.restore();
+  elements.visual.classList.remove("is-listening");
+  elements.status.textContent = "The magical voice is unavailable.";
+  elements.listen.disabled = true;
+  elements.fallback.hidden = false;
+  setCardsListeningLocked(!hasListened);
+  announce("The magical voice is unavailable. Please check your browser sound and try again.");
+  elements.tryListening.focus();
+}
+
+function listenToDescription() {
+  if (isListening || taskLocked) return;
+  stopSpeech();
+  isListening = true;
+  const token = speechToken;
+  elements.fallback.hidden = true;
+  elements.status.textContent = "Listening...";
+  elements.listen.disabled = true;
+  elements.visual.classList.add("is-listening");
+  setCardsListeningLocked(true);
+  window.magicSchoolMusic?.duck();
+  announce("Listening.");
+
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    showSpeechFailure(token);
+    return;
+  }
+
+  const utterance = new SpeechSynthesisUtterance(tasks[currentTaskIndex].description);
+  const voices = window.speechSynthesis.getVoices();
+  const englishVoice = voices.find((voice) => voice.lang.toLowerCase().startsWith("en-gb"))
+    || voices.find((voice) => voice.lang.toLowerCase().startsWith("en-us"))
+    || voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
+  if (englishVoice) utterance.voice = englishVoice;
+  utterance.lang = englishVoice?.lang || "en-US";
+  utterance.rate = 0.9;
+  activeUtterance = utterance;
+  utterance.addEventListener("end", () => finishListening(token), { once: true });
+  utterance.addEventListener("error", () => showSpeechFailure(token), { once: true });
+  speechWatchdog = window.setTimeout(() => showSpeechFailure(token), 12000);
+
+  try { window.speechSynthesis.speak(utterance); }
+  catch (_) { showSpeechFailure(token); }
+}
+
+function stopSpeech() {
+  speechToken += 1;
+  window.clearTimeout(speechWatchdog);
+  speechWatchdog = null;
+  activeUtterance = null;
+  isListening = false;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  window.magicSchoolMusic?.restore();
+  elements.visual?.classList.remove("is-listening");
+}
+
+function retryListening() {
+  elements.fallback.hidden = true;
+  elements.listen.disabled = false;
+  listenToDescription();
+}
+
+function useTextFallback() {
+  stopSpeech();
+  textFallbackUsed = true;
+  hasListened = true;
+  elements.fallback.hidden = true;
+  elements.textFallback.hidden = false;
+  elements.fallbackDescription.textContent = tasks[currentTaskIndex].description;
+  elements.status.textContent = "Choose the creature.";
+  elements.listen.textContent = "TEXT FALLBACK ACTIVE";
+  elements.listen.disabled = true;
+  setCardsListeningLocked(false);
+  announce("Text Fallback used. Choose the creature. Maximum reward is 50 points.");
+}
+
 function handleCreatureChoice(event) {
+  if (!hasListened || isListening || taskLocked) return;
   const selectedButton = event.currentTarget;
   if (selectedButton.dataset.creature === tasks[currentTaskIndex].answer) {
+    taskLocked = true;
+    const reward = currentReward();
+    score += reward;
+    rescueStreak += 1;
+    rescuedCount += 1;
+    if (rescueStreak % 3 === 0) {
+      score += 50;
+      sanctuaryLight = Math.min(3, sanctuaryLight + 1);
+      elements.moonlight.textContent = "Moonlight Vision awakened! +50 and one light restored";
+      elements.moonlight.classList.add("is-active");
+    } else {
+      const remaining = 3 - (rescueStreak % 3);
+      elements.moonlight.textContent = `${remaining} more rescue${remaining === 1 ? "" : "s"} to Moonlight Vision`;
+      elements.moonlight.classList.remove("is-active");
+    }
+    elements.score.textContent = score;
+    elements.streak.textContent = rescueStreak;
+    updateLights();
+    updateRescueSlots();
     selectedButton.classList.add("correct");
-    feedback.textContent = "Creature Found!";
-    feedback.className = "feedback correct-message";
-    score += 10;
-    scoreElement.textContent = score;
-    setCardsDisabled(true);
+    elements.feedback.textContent = `Creature Found! +${reward}`;
+    elements.feedback.className = "feedback correct-message";
+    setCardsListeningLocked(true);
     stopSpeech();
     playSound("correct");
+    announce(`Creature Found. ${reward} points earned.`);
     nextTaskTimer = window.setTimeout(advanceAfterCorrect, 900);
   } else {
     selectedButton.classList.add("wrong");
     selectedButton.disabled = true;
-    feedback.textContent = "Try Again!";
-    feedback.className = "feedback wrong-message";
-    hearts = Math.max(0, hearts - 1);
-    updateHearts();
+    sanctuaryLight = Math.max(0, sanctuaryLight - 1);
+    rescueStreak = 0;
+    elements.streak.textContent = rescueStreak;
+    elements.moonlight.textContent = "Moonlight Vision: build a 3-rescue streak";
+    elements.moonlight.classList.remove("is-active");
+    updateLights();
+    elements.feedback.textContent = "Listen again and find the hidden creature.";
+    elements.feedback.className = "feedback wrong-message";
     playSound("wrong");
+    announce(`Incorrect choice. One Sanctuary Light lost. ${sanctuaryLight} remaining. Listen again.`);
 
-    if (hearts === 0) {
-      setCardsDisabled(true);
+    if (sanctuaryLight === 0) {
+      taskLocked = true;
+      setCardsListeningLocked(true);
       stopSpeech();
       window.setTimeout(() => {
-        escapedModal.hidden = false;
-        restartLevelButton.focus();
+        elements.escaped.hidden = false;
+        $("#tryAgainButton").focus();
       }, 450);
-    } else {
-      window.setTimeout(() => {
-        selectedButton.classList.remove("wrong");
-        selectedButton.disabled = false;
-      }, 500);
     }
   }
 }
 
-function setCardsDisabled(disabled) {
-  creatureCards.querySelectorAll("button").forEach((button) => { button.disabled = disabled; });
-}
-
 function advanceAfterCorrect() {
-  if (currentTaskIndex === tasks.length - 1) {
-    showFinalScreen();
-  } else if ((currentTaskIndex + 1) % 5 === 0) {
-    showLevelComplete();
-  } else {
-    currentTaskIndex += 1;
-    renderTask();
+  if (currentTaskIndex === tasks.length - 1) showFinalScreen();
+  else { currentTaskIndex += 1; renderTask(); }
+}
+
+function updateLights() {
+  elements.lights.textContent = `${"✦ ".repeat(sanctuaryLight)}${"◇ ".repeat(3 - sanctuaryLight)}`.trim();
+  elements.lights.setAttribute("aria-label", `${sanctuaryLight} sanctuary lights remaining`);
+}
+
+function updateRescueSlots() {
+  elements.rescueSlots.innerHTML = "";
+  for (let index = 0; index < tasks.length; index += 1) {
+    const slot = document.createElement("span");
+    slot.className = `rescue-slot${index < rescuedCount ? " is-rescued" : ""}`;
+    slot.textContent = index < rescuedCount ? "✦" : "·";
+    slot.setAttribute("aria-hidden", "true");
+    elements.rescueSlots.append(slot);
   }
+  elements.rescueSlots.setAttribute("aria-label", `${rescuedCount} of ${tasks.length} creatures rescued`);
 }
 
-function showLevelComplete() {
-  const completedLevel = currentLevel();
-  levelModalTitle.textContent = `Level ${completedLevel + 1} Complete!`;
-  levelModalText.textContent = levelMessages[completedLevel];
-  continueButton.textContent = `Continue to Level ${completedLevel + 2}`;
-  levelModal.hidden = false;
-  playSound("level");
-  continueButton.focus();
+function readBestScore() {
+  try { return Number(window.localStorage.getItem(BEST_SCORE_KEY)) || 0; }
+  catch (_) { return 0; }
 }
 
-function continueToNextLevel() {
-  levelModal.hidden = true;
-  currentTaskIndex += 1;
-  hearts = 3;
-  levelStartScore = score;
-  updateHearts();
-  renderTask();
-}
-
-function restartCurrentLevel() {
-  window.clearTimeout(nextTaskTimer);
-  currentTaskIndex = currentLevel() * 5;
-  score = levelStartScore;
-  hearts = 3;
-  scoreElement.textContent = score;
-  updateHearts();
-  escapedModal.hidden = true;
-  renderTask();
-}
-
-function updateHearts() {
-  heartsElement.textContent = `${"❤️ ".repeat(hearts)}${"♡ ".repeat(3 - hearts)}`.trim();
-  heartsElement.setAttribute("aria-label", `${hearts} hearts remaining`);
+function saveBestScore(value) {
+  try { window.localStorage.setItem(BEST_SCORE_KEY, String(value)); }
+  catch (_) { /* Best score is optional when storage is blocked. */ }
 }
 
 function showFinalScreen() {
   window.magicEnglishProgress?.markRelic("feather-of-understanding");
+  const best = Math.max(readBestScore(), score);
+  saveBestScore(best);
+  $("#finalScore").textContent = score;
+  $("#bestScore").textContent = best;
   stopSpeech();
-  gamePanel.hidden = true;
-  finalScreen.hidden = false;
+  elements.game.hidden = true;
+  elements.final.hidden = false;
   playSound("reward");
 }
 
 function resetGame() {
   window.clearTimeout(nextTaskTimer);
+  stopSpeech();
   currentTaskIndex = 0;
   score = 0;
-  hearts = 3;
-  levelStartScore = 0;
-  scoreElement.textContent = score;
-  updateHearts();
-  finalScreen.hidden = true;
-  levelModal.hidden = true;
-  escapedModal.hidden = true;
-  gamePanel.hidden = false;
+  sanctuaryLight = 3;
+  rescueStreak = 0;
+  rescuedCount = 0;
+  elements.score.textContent = score;
+  elements.streak.textContent = rescueStreak;
+  elements.moonlight.textContent = "Moonlight Vision: build a 3-rescue streak";
+  elements.moonlight.classList.remove("is-active");
+  updateLights();
+  updateRescueSlots();
+  elements.final.hidden = true;
+  elements.escaped.hidden = true;
+  elements.game.hidden = false;
   renderTask();
-}
-
-function listenToDescription() {
-  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
-  stopSpeech();
-  const utterance = new SpeechSynthesisUtterance(tasks[currentTaskIndex].description);
-  const englishVoice = window.speechSynthesis.getVoices().find((voice) => voice.lang.toLowerCase().startsWith("en"));
-  if (englishVoice) utterance.voice = englishVoice;
-  utterance.lang = englishVoice ? englishVoice.lang : "en-US";
-  utterance.rate = 0.88;
-  activeUtterance = utterance;
-  utterance.addEventListener("start", () => {
-    if (activeUtterance === utterance) window.magicSchoolMusic?.duck();
-  });
-  const finishSpeech = () => {
-    if (activeUtterance === utterance) {
-      activeUtterance = null;
-      window.magicSchoolMusic?.restore();
-    }
-  };
-  utterance.addEventListener("end", finishSpeech);
-  utterance.addEventListener("error", finishSpeech);
-  window.speechSynthesis.speak(utterance);
-}
-
-function stopSpeech() {
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  activeUtterance = null;
-  window.magicSchoolMusic?.restore();
 }
 
 function getAudioContext() {
   if (!audioContext) {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    audioContext = new AudioContext();
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    audioContext = new AudioCtor();
   }
   if (audioContext.state === "suspended") audioContext.resume();
   return audioContext;
@@ -272,50 +372,46 @@ function playTone(frequency, start, duration, context, type = "sine") {
 function playSound(type) {
   if (!soundEnabled) return;
   const context = getAudioContext();
+  if (!context) return;
   const now = context.currentTime;
   const sounds = {
     correct: [[660, 0, 0.22], [880, 0.1, 0.28]],
     wrong: [[170, 0, 0.25, "triangle"]],
-    level: [[523, 0, 0.28], [659, 0.13, 0.3], [784, 0.27, 0.4]],
     reward: [[523, 0, 0.3], [659, 0.12, 0.35], [784, 0.25, 0.4], [1047, 0.42, 0.55]]
   };
-  sounds[type].forEach(([frequency, delay, duration, wave]) => {
-    playTone(frequency, now + delay, duration, context, wave || "sine");
-  });
+  sounds[type].forEach(([frequency, delay, duration, wave]) => playTone(frequency, now + delay, duration, context, wave || "sine"));
 }
 
 function toggleSound() {
   soundEnabled = !soundEnabled;
-  soundButton.setAttribute("aria-pressed", String(!soundEnabled));
-  soundButton.innerHTML = soundEnabled
+  elements.sound.setAttribute("aria-pressed", String(!soundEnabled));
+  elements.sound.innerHTML = soundEnabled
     ? '<span aria-hidden="true">🔊</span> Sound On'
     : '<span aria-hidden="true">🔇</span> Sound Off';
   if (soundEnabled) playSound("correct");
 }
 
-function openHelp() { helpModal.hidden = false; closeHelpButton.focus(); }
-function closeHelp() { helpModal.hidden = true; helpButton.focus(); }
+function openHelp() { elements.help.hidden = false; $("#closeHelpButton").focus(); }
+function closeHelp() { elements.help.hidden = true; $("#helpButton").focus(); }
 
-helpButton.addEventListener("click", openHelp);
-closeHelpButton.addEventListener("click", closeHelp);
-soundButton.addEventListener("click", toggleSound);
-listenButton.addEventListener("click", listenToDescription);
-playAgainButton.addEventListener("click", resetGame);
-continueButton.addEventListener("click", continueToNextLevel);
-restartLevelButton.addEventListener("click", restartCurrentLevel);
-
-helpModal.addEventListener("click", (event) => {
-  if (event.target === helpModal) closeHelp();
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !helpModal.hidden) closeHelp();
-});
-
-if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-  listenButton.disabled = true;
-  listenButton.textContent = "Listen unavailable";
-}
-
+$("#helpButton").addEventListener("click", openHelp);
+$("#closeHelpButton").addEventListener("click", closeHelp);
+elements.sound.addEventListener("click", toggleSound);
+elements.listen.addEventListener("click", listenToDescription);
+elements.tryListening.addEventListener("click", retryListening);
+elements.useText.addEventListener("click", useTextFallback);
+$("#playAgainButton").addEventListener("click", resetGame);
+$("#tryAgainButton").addEventListener("click", resetGame);
+elements.help.addEventListener("click", (event) => { if (event.target === elements.help) closeHelp(); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !elements.help.hidden) closeHelp(); });
 window.addEventListener("beforeunload", stopSpeech);
-renderTask();
+
+if (!window.magicEnglishProgress?.hasRelic("rune-of-grammar")) {
+  elements.game.hidden = true;
+  elements.locked.hidden = false;
+  document.querySelector(".status-panel").hidden = true;
+} else {
+  updateLights();
+  updateRescueSlots();
+  renderTask();
+}

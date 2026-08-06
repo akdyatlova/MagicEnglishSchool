@@ -8,14 +8,19 @@
     "feather-of-understanding": "magicEnglishCreaturesCompleted"
   };
   const finalProgressKey = "magicEnglishFinalCompleted";
-  const normalVolume = 0.32;
-  const duckedVolume = 0.08;
+  const resultKeys = [
+    "magicEnglishPotionBestScore",
+    "magicEnglishSpellDuelBestScore",
+    "magicEnglishCreaturesBestScore"
+  ];
+  const NORMAL_MUSIC_VOLUME = 0.50;
+  const DUCKED_MUSIC_VOLUME = 0.08;
   const musicButtons = document.querySelectorAll("[data-music-toggle]");
   const music = new Audio("sounds/music/magic-school-theme.MP3");
 
   music.loop = true;
   music.preload = "auto";
-  music.volume = normalVolume;
+  music.volume = NORMAL_MUSIC_VOLUME;
 
   let musicEnabled = readPreference();
   let userHasInteracted = false;
@@ -79,6 +84,7 @@
     try {
       Object.values(progressKeys).forEach((key) => localStorage.removeItem(key));
       localStorage.removeItem(finalProgressKey);
+      resultKeys.forEach((key) => localStorage.removeItem(key));
     } catch (error) {
       // The page can still return home if storage is unavailable.
     }
@@ -95,7 +101,7 @@
   }
 
   function updateVolume() {
-    music.volume = isDucked ? duckedVolume : normalVolume;
+    music.volume = isDucked ? DUCKED_MUSIC_VOLUME : NORMAL_MUSIC_VOLUME;
   }
 
   async function playMusic() {
@@ -105,21 +111,6 @@
       await music.play();
     } catch (error) {
       // Autoplay and missing-file errors must not interrupt the page.
-    }
-  }
-
-  async function tryAutoplayOnHomePage() {
-    const path = window.location.pathname.toLowerCase();
-    const isHomePage = path.endsWith("/index.html") || path.endsWith("/");
-    if (!isHomePage || !musicEnabled) return;
-
-    updateVolume();
-    try {
-      await music.play();
-      userHasInteracted = true;
-      removeFirstInteractionListeners();
-    } catch (error) {
-      // If autoplay is blocked, the first click or touch will start the music.
     }
   }
 
@@ -183,5 +174,4 @@
   };
 
   updateButtons();
-  tryAutoplayOnHomePage();
 })();
