@@ -46,6 +46,8 @@ const scoreElement = document.querySelector("#score");
 const levelElement = document.querySelector("#level");
 const progressElement = document.querySelector("#progress");
 const heartsElement = document.querySelector("#hearts");
+const roundTimerElement = document.querySelector("#roundTimer");
+const timeValueElement = document.querySelector("#timeValue");
 const taskText = document.querySelector("#taskText");
 const ingredientsContainer = document.querySelector("#ingredients");
 const feedback = document.querySelector("#feedback");
@@ -70,6 +72,54 @@ let levelStartScore = 0;
 let soundEnabled = true;
 let audioContext = null;
 let nextTaskTimer = null;
+const TASK_SECONDS = 4;
+let secondsRemaining = TASK_SECONDS;
+let countdownTimer = null;
+let countdownActive = false;
+
+function stopCountdown() {
+  window.clearInterval(countdownTimer);
+  countdownTimer = null;
+}
+
+function updateCountdown() {
+  timeValueElement.textContent = secondsRemaining;
+  roundTimerElement.setAttribute("aria-label", `${secondsRemaining} seconds remaining`);
+  roundTimerElement.classList.toggle("timer-warning", secondsRemaining <= 3 && secondsRemaining > 2);
+  roundTimerElement.classList.toggle("timer-danger", secondsRemaining <= 2);
+}
+
+function startCountdown(reset = true) {
+  stopCountdown();
+  if (reset) secondsRemaining = TASK_SECONDS;
+  countdownActive = true;
+  updateCountdown();
+  countdownTimer = window.setInterval(() => {
+    secondsRemaining = Math.max(0, secondsRemaining - 1);
+    updateCountdown();
+    if (secondsRemaining === 0) handleTimeOut();
+  }, 1000);
+}
+
+function handleTimeOut() {
+  stopCountdown();
+  countdownActive = false;
+  setIngredientButtonsDisabled(true);
+  hearts = Math.max(0, hearts - 1);
+  updateHearts();
+  feedback.textContent = "Time is up! Try this potion again.";
+  feedback.className = "feedback wrong-message";
+  playSound("wrong");
+
+  if (hearts === 0) {
+    window.setTimeout(() => {
+      lostMagicModal.hidden = false;
+      restartLevelButton.focus();
+    }, 450);
+  } else {
+    nextTaskTimer = window.setTimeout(renderTask, 900);
+  }
+}
 
 function getCurrentLevel() {
   return Math.floor(currentTaskIndex / 5);
@@ -85,6 +135,8 @@ function shuffleOptions(options) {
 }
 
 function renderTask() {
+  stopCountdown();
+  countdownActive = false;
   const task = tasks[currentTaskIndex];
   const level = getCurrentLevel();
   taskText.textContent = task.instruction;
@@ -106,6 +158,7 @@ function renderTask() {
     button.addEventListener("click", handleIngredientChoice);
     ingredientsContainer.append(button);
   });
+  startCountdown();
 }
 
 function handleIngredientChoice(event) {
@@ -113,6 +166,8 @@ function handleIngredientChoice(event) {
   const correctAnswer = tasks[currentTaskIndex].answer;
 
   if (selectedButton.dataset.ingredient === correctAnswer) {
+    stopCountdown();
+    countdownActive = false;
     selectedButton.classList.add("correct");
     feedback.textContent = "Correct!";
     feedback.className = "feedback correct-message";
@@ -131,6 +186,7 @@ function handleIngredientChoice(event) {
     playSound("wrong");
 
     if (hearts === 0) {
+      stopCountdown();
       setIngredientButtonsDisabled(true);
       window.setTimeout(() => {
         lostMagicModal.hidden = false;
@@ -199,6 +255,8 @@ function updateHearts() {
 }
 
 function showFinalScreen() {
+  stopCountdown();
+  countdownActive = false;
   window.magicEnglishProgress?.markRelic("crystal-of-vocabulary");
   progressElement.textContent = `Task ${tasks.length} of ${tasks.length}`;
   gamePanel.hidden = true;
@@ -206,6 +264,8 @@ function showFinalScreen() {
 }
 
 function resetGame() {
+  stopCountdown();
+  countdownActive = false;
   window.clearTimeout(nextTaskTimer);
   currentTaskIndex = 0;
   score = 0;
@@ -259,6 +319,7 @@ function toggleSound() {
 }
 
 function openHelp() {
+  stopCountdown();
   helpModal.hidden = false;
   closeHelpButton.focus();
 }
@@ -266,6 +327,7 @@ function openHelp() {
 function closeHelp() {
   helpModal.hidden = true;
   helpButton.focus();
+  if (countdownActive && !gamePanel.hidden && levelModal.hidden && lostMagicModal.hidden) startCountdown(false);
 }
 
 helpButton.addEventListener("click", openHelp);

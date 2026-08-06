@@ -127,7 +127,7 @@ h1 {
   border: 1px solid rgba(242, 193, 78, 0.65);
   border-radius: 14px;
   background: rgba(36, 19, 66, 0.78);
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 12px;
   text-align: center;
 }
@@ -145,6 +145,25 @@ h1 {
 
 .hearts {
   letter-spacing: 0.15em;
+}
+
+.round-timer {
+  color: var(--magic-blue);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.round-timer.timer-warning {
+  color: #ffd166;
+}
+
+.round-timer.timer-danger {
+  color: #ff8f9c;
+  animation: timer-pulse 0.8s ease-in-out infinite;
+}
+
+@keyframes timer-pulse {
+  50% { transform: scale(1.08); }
 }
 
 .game-panel,

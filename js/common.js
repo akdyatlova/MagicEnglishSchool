@@ -11,7 +11,7 @@
   const normalVolume = 0.32;
   const duckedVolume = 0.08;
   const musicButtons = document.querySelectorAll("[data-music-toggle]");
-  const music = new Audio("sounds/music/magic-school-theme.mp3");
+  const music = new Audio("sounds/music/magic-school-theme.MP3");
 
   music.loop = true;
   music.preload = "auto";
