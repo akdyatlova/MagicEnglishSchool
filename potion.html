@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Play Potion Classroom at Magic English School.">
-  <title>Potion Classroom | Magic English School</title>
+  <meta name="description" content="Race the clock and brew English sentence spells in Potion Classroom.">
+  <title>Potion Rush | Magic English School</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/potion.css">
 </head>
 <body>
@@ -15,9 +15,7 @@
     <a class="school-name" href="index.html">Magic English School</a>
     <nav class="top-actions" aria-label="Game controls">
       <button class="small-button" id="helpButton" type="button">How to Play</button>
-      <button class="small-button sound-button" id="soundButton" type="button" aria-pressed="false">
-        <span aria-hidden="true">🔊</span> Sound On
-      </button>
+      <button class="small-button" id="soundButton" type="button" aria-pressed="false">🔊 Sound On</button>
       <button class="small-button" type="button" data-music-toggle aria-label="Turn background music off">🎵 Music On</button>
       <a class="small-button" href="index.html">Return to School</a>
     </nav>
@@ -25,93 +23,108 @@
 
   <main class="game-shell">
     <section class="game-heading">
-      <p class="eyebrow">Magical Lesson</p>
-      <h1>Potion Classroom</h1>
+      <p class="eyebrow">Potion Classroom</p>
+      <h1>Potion Rush</h1>
     </section>
 
     <section class="status-panel" aria-label="Game status">
-      <p><strong id="level">Level 1 of 3</strong></p>
-      <p><strong id="progress">Task 1 of 15</strong></p>
-      <p>Score: <strong id="score">0</strong></p>
-      <p class="hearts" id="hearts" aria-label="3 hearts">❤️ ❤️ ❤️</p>
+      <p><span>Task</span><strong id="progress">1 of 15</strong></p>
+      <p><span>Score</span><strong id="score">0</strong></p>
+      <p><span>Lives</span><strong class="hearts" id="hearts" aria-label="3 lives remaining">♥ ♥ ♥</strong></p>
+      <div class="timer timer--safe" id="timer" aria-label="20 seconds remaining">
+        <span class="hourglass" aria-hidden="true">⌛</span>
+        <strong id="timeValue">20</strong><span class="seconds-label">sec</span>
+      </div>
+    </section>
+    <div class="progress-track" aria-label="Game progress"><span id="progressBar"></span></div>
+
+    <section class="start-panel" id="startPanel">
+      <div class="start-glow" aria-hidden="true">✦</div>
+      <p class="eyebrow">Fast magic challenge</p>
+      <h2>POTION RUSH</h2>
+      <p>Build every English spell before time runs out.<br>You have 20 seconds for each potion.</p>
+      <button class="main-button" id="startButton" type="button">START BREWING</button>
     </section>
 
-    <section class="game-panel" id="gamePanel">
-      <div class="lesson-intro">
-        <div class="stacy-panel">
-          <img src="images/characters/stacy-potion-classroom.png" alt="Stacy brewing a magical potion">
+    <section class="game-panel" id="gamePanel" hidden>
+      <div class="spell-workbench">
+        <p class="task-label">Magic ingredients</p>
+        <h2>Build the sentence before the potion bursts!</h2>
+        <div class="word-bank" id="wordBank" aria-label="Available word ingredients"></div>
+        <div class="spell-zone" id="spellZone">
+          <p>YOUR POTION SPELL</p>
+          <div id="selectedWords" aria-label="Selected words"></div>
         </div>
-        <div class="instruction-panel">
-          <p class="task-label">Stacy's magical task</p>
-          <h2 id="taskText">Choose something yellow and sour.</h2>
+        <div class="action-row">
+          <button class="main-button" id="checkButton" type="button">CHECK POTION</button>
+          <button class="secondary-button" id="undoButton" type="button">UNDO</button>
+          <button class="secondary-button" id="clearButton" type="button">CLEAR</button>
         </div>
       </div>
 
-      <div class="ingredients" id="ingredients" aria-label="Choose an ingredient"></div>
-
-      <div class="cauldron-area" aria-label="Magic cauldron">
-        <div class="magic-bubbles" aria-hidden="true">✦　·　✧</div>
-        <img class="cauldron-image" src="images/objects/cauldron.png" alt="A bubbling magic cauldron">
-        <p>Magic Cauldron</p>
+      <div class="cauldron-stage" id="cauldronStage" aria-label="Magic cauldron">
+        <div class="steam" aria-hidden="true"></div>
+        <div class="particles" aria-hidden="true">✦ · ✧ · ✦</div>
+        <div class="cauldron-wrap">
+          <img src="images/objects/cauldron.png" alt="A bubbling magic cauldron">
+          <span class="crack" aria-hidden="true"></span>
+          <span class="burst" aria-hidden="true"></span>
+        </div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
       </div>
-
-      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="final-screen" id="finalScreen" hidden>
-      <img class="reward-image" src="images/artifacts/crystal-of-vocabulary.png" alt="The Crystal of Vocabulary">
-      <p class="eyebrow">Quest Complete</p>
-      <h2>Congratulations!</h2>
-      <p>You have brewed the Potion of Knowledge.</p>
-      <div class="reward">
-        <span>Magical reward</span>
-        <strong>The Crystal of Vocabulary</strong>
-      </div>
+    <section class="result-screen" id="timeoutScreen" hidden>
+      <p class="boom">BOOM!</p>
+      <h2>The spell was not ready in time.</h2>
+      <p>Correct spell:<br><strong id="correctSpell"></strong></p>
+      <button class="main-button" id="nextButton" type="button">TRY NEXT POTION</button>
+    </section>
+
+    <section class="result-screen" id="gameOverScreen" hidden>
+      <p class="boom">THE CAULDRON IS BROKEN</p>
+      <h2>Your potion lesson is over.</h2>
+      <p>Try again and brew the spells faster!</p>
       <div class="final-actions">
-        <button class="main-button" id="playAgainButton" type="button">Play Again</button>
-        <a class="main-button main-button--secondary" href="index.html">Return to School</a>
+        <button class="main-button" id="tryAgainButton" type="button">TRY AGAIN</button>
+        <a class="secondary-button" href="index.html">RETURN TO SCHOOL</a>
+      </div>
+    </section>
+
+    <section class="result-screen victory" id="finalScreen" hidden>
+      <img class="reward-image" src="images/artifacts/crystal-of-vocabulary.png" alt="Crystal of Vocabulary">
+      <p class="eyebrow">Quest complete</p>
+      <h2>POTION MASTER!</h2>
+      <p>You completed every spell before the cauldron exploded.</p>
+      <div class="results-grid">
+        <p>Final score<strong id="finalScore">0</strong></p>
+        <p>Lives left<strong id="finalLives">3</strong></p>
+        <p>Best score<strong id="bestScore">0</strong></p>
+      </div>
+      <p class="reward-name">Crystal of Vocabulary</p>
+      <div class="final-actions">
+        <button class="main-button" id="collectButton" type="button">COLLECT THE CRYSTAL</button>
+        <button class="secondary-button" id="playAgainButton" type="button">PLAY AGAIN</button>
+        <a class="secondary-button" href="index.html">RETURN TO SCHOOL</a>
       </div>
     </section>
   </main>
 
   <div class="modal" id="helpModal" hidden>
     <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-      <p class="eyebrow">Game Guide</p>
+      <p class="eyebrow">Game guide</p>
       <h2 id="helpTitle">How to Play</h2>
       <ol>
-        <li>Read the magical instruction.</li>
-        <li>Choose the correct ingredient.</li>
-        <li>Click it to add it to the cauldron.</li>
-        <li>You have three hearts in each level.</li>
-        <li>Complete three levels and collect the Crystal of Vocabulary.</li>
+        <li>Tap the word ingredients in the correct order.</li>
+        <li>Use Undo or Clear to fix your potion spell.</li>
+        <li>Check it before the 20-second hourglass runs out.</li>
+        <li>A wrong check costs 3 seconds. Time running out costs one life.</li>
+        <li>Brew all 15 spells to earn the Crystal of Vocabulary.</li>
       </ol>
-      <div class="level-list">
-        <p><strong>Level 1:</strong> Basic Ingredients</p>
-        <p><strong>Level 2:</strong> Ingredient Properties</p>
-        <p><strong>Level 3:</strong> Advanced Magic</p>
-      </div>
-      <button class="main-button" id="closeHelpButton" type="button">Close</button>
+      <button class="main-button" id="closeHelpButton" type="button">CLOSE</button>
     </section>
   </div>
-
-  <div class="modal" id="levelModal" hidden>
-    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
-      <p class="eyebrow">Magical Progress</p>
-      <h2 id="levelModalTitle">Level 1 Complete!</h2>
-      <p id="levelModalText">You have learned the basic ingredients.</p>
-      <button class="main-button" id="continueButton" type="button">Continue to Level 2</button>
-    </section>
-  </div>
-
-  <div class="modal" id="lostMagicModal" hidden>
-    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="lostMagicTitle">
-      <p class="reward-icon" aria-hidden="true">🧪</p>
-      <h2 id="lostMagicTitle">The potion has lost its magic!</h2>
-      <p>Try this level again.</p>
-      <button class="main-button" id="restartLevelButton" type="button">Restart Level</button>
-    </section>
-  </div>
-
+  <p class="sr-only" id="liveMessage" aria-live="assertive"></p>
   <script src="js/common.js"></script>
   <script src="js/potion.js"></script>
 </body>
