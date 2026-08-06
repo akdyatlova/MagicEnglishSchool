@@ -36,65 +36,62 @@ const ingredientImages = {
   stardust: "images/ingredients/stardust.png"
 };
 
-const levelDetails = [
-  { name: "Basic Ingredients", message: "You have learned the basic ingredients." },
-  { name: "Ingredient Properties", message: "You can understand ingredient properties." },
-  { name: "Advanced Magic", message: "" }
-];
+const $ = (selector) => document.querySelector(selector);
+const elements = {
+  score: $("#score"), progress: $("#progress"), hearts: $("#hearts"), lives: $("#livesValue"),
+  timer: $("#roundTimer"), time: $("#timeValue"), task: $("#taskText"), ingredients: $("#ingredients"),
+  feedback: $("#feedback"), game: $("#gamePanel"), cauldron: $("#cauldronArea"),
+  start: $("#startScreen"), startButton: $("#startButton"),
+  victory: $("#finalScreen"), defeat: $("#defeatScreen"), help: $("#helpModal"), timeUp: $("#timeUpModal"),
+  helpButton: $("#helpButton"), closeHelp: $("#closeHelpButton"), sound: $("#soundButton"),
+  playAgain: $("#playAgainButton"), tryAgain: $("#tryAgainButton"),
+  continueBrewing: $("#continueBrewingButton"), viewResults: $("#viewResultsButton"),
+  collectCrystal: $("#collectCrystalButton")
+};
 
-const scoreElement = document.querySelector("#score");
-const levelElement = document.querySelector("#level");
-const progressElement = document.querySelector("#progress");
-const heartsElement = document.querySelector("#hearts");
-const roundTimerElement = document.querySelector("#roundTimer");
-const timeValueElement = document.querySelector("#timeValue");
-const taskText = document.querySelector("#taskText");
-const ingredientsContainer = document.querySelector("#ingredients");
-const feedback = document.querySelector("#feedback");
-const gamePanel = document.querySelector("#gamePanel");
-const finalScreen = document.querySelector("#finalScreen");
-const helpModal = document.querySelector("#helpModal");
-const levelModal = document.querySelector("#levelModal");
-const lostMagicModal = document.querySelector("#lostMagicModal");
-const helpButton = document.querySelector("#helpButton");
-const closeHelpButton = document.querySelector("#closeHelpButton");
-const soundButton = document.querySelector("#soundButton");
-const playAgainButton = document.querySelector("#playAgainButton");
-const continueButton = document.querySelector("#continueButton");
-const restartLevelButton = document.querySelector("#restartLevelButton");
-const levelModalTitle = document.querySelector("#levelModalTitle");
-const levelModalText = document.querySelector("#levelModalText");
+const TASK_SECONDS = 20;
+const CORRECT_POINTS = 100;
+const MAX_LIVES = 3;
+const BEST_SCORE_KEY = "magicEnglishPotionBestScore";
 
 let currentTaskIndex = 0;
 let score = 0;
-let hearts = 3;
-let levelStartScore = 0;
+let lives = MAX_LIVES;
+let secondsRemaining = TASK_SECONDS;
+let phase = "ready";
+let selectedIngredient = null;
+let countdownTimer = null;
+let transitionTimer = null;
+let resumeAfterHelp = false;
 let soundEnabled = true;
 let audioContext = null;
-let nextTaskTimer = null;
-const TASK_SECONDS = 4;
-let secondsRemaining = TASK_SECONDS;
-let countdownTimer = null;
-let countdownActive = false;
 
 function stopCountdown() {
-  window.clearInterval(countdownTimer);
+  if (countdownTimer !== null) window.clearInterval(countdownTimer);
   countdownTimer = null;
 }
 
-function updateCountdown() {
-  timeValueElement.textContent = secondsRemaining;
-  roundTimerElement.setAttribute("aria-label", `${secondsRemaining} seconds remaining`);
-  roundTimerElement.classList.toggle("timer-warning", secondsRemaining <= 3 && secondsRemaining > 2);
-  roundTimerElement.classList.toggle("timer-danger", secondsRemaining <= 2);
+function clearTransitionTimer() {
+  if (transitionTimer !== null) window.clearTimeout(transitionTimer);
+  transitionTimer = null;
 }
 
-function startCountdown(reset = true) {
+function updateCountdown() {
+  elements.time.textContent = secondsRemaining;
+  elements.timer.setAttribute("aria-label", `${secondsRemaining} seconds remaining on the total run timer`);
+  elements.timer.classList.toggle("timer-warning", secondsRemaining <= 10 && secondsRemaining > 5);
+  elements.timer.classList.toggle("timer-danger", secondsRemaining <= 5 && secondsRemaining > 0);
+  elements.timer.classList.toggle("timer-empty", secondsRemaining === 0);
+}
+
+function startCountdown(reset = false) {
   stopCountdown();
   if (reset) secondsRemaining = TASK_SECONDS;
-  countdownActive = true;
   updateCountdown();
+  if (phase !== "playing") return;
+
   countdownTimer = window.setInterval(() => {
+    if (phase !== "playing") return;
     secondsRemaining = Math.max(0, secondsRemaining - 1);
     updateCountdown();
     if (secondsRemaining === 0) handleTimeOut();
@@ -102,27 +99,22 @@ function startCountdown(reset = true) {
 }
 
 function handleTimeOut() {
+  if (phase !== "playing") return;
+  phase = "time-up";
   stopCountdown();
-  countdownActive = false;
-  setIngredientButtonsDisabled(true);
-  hearts = Math.max(0, hearts - 1);
-  updateHearts();
-  feedback.textContent = "Time is up! Try this potion again.";
-  feedback.className = "feedback wrong-message";
+  updateControls();
+  lives = Math.max(0, lives - 1);
+  updateLives();
+  elements.feedback.innerHTML = "<strong>TIME IS UP!</strong><br>The cauldron cracked and one life was lost.";
+  elements.feedback.className = "feedback wrong-message";
+  setCauldronState("time-up");
   playSound("wrong");
+  window.magicSchoolMusic?.restore();
 
-  if (hearts === 0) {
-    window.setTimeout(() => {
-      lostMagicModal.hidden = false;
-      restartLevelButton.focus();
-    }, 450);
-  } else {
-    nextTaskTimer = window.setTimeout(renderTask, 900);
-  }
-}
-
-function getCurrentLevel() {
-  return Math.floor(currentTaskIndex / 5);
+  elements.continueBrewing.hidden = lives === 0;
+  elements.viewResults.hidden = lives > 0;
+  elements.timeUp.hidden = false;
+  (lives > 0 ? elements.continueBrewing : elements.viewResults).focus();
 }
 
 function shuffleOptions(options) {
@@ -135,16 +127,13 @@ function shuffleOptions(options) {
 }
 
 function renderTask() {
-  stopCountdown();
-  countdownActive = false;
   const task = tasks[currentTaskIndex];
-  const level = getCurrentLevel();
-  taskText.textContent = task.instruction;
-  levelElement.textContent = `Level ${level + 1} of 3`;
-  progressElement.textContent = `Task ${currentTaskIndex + 1} of ${tasks.length}`;
-  feedback.textContent = "";
-  feedback.className = "feedback";
-  ingredientsContainer.innerHTML = "";
+  elements.task.textContent = task.instruction;
+  elements.progress.textContent = `Task ${currentTaskIndex + 1} of ${tasks.length}`;
+  elements.feedback.textContent = "";
+  elements.feedback.className = "feedback";
+  elements.ingredients.innerHTML = "";
+  selectedIngredient = null;
 
   shuffleOptions(task.options).forEach((ingredientName) => {
     const button = document.createElement("button");
@@ -156,144 +145,210 @@ function renderTask() {
       <span>${ingredientName}</span>
     `;
     button.addEventListener("click", handleIngredientChoice);
-    ingredientsContainer.append(button);
+    elements.ingredients.append(button);
   });
-  startCountdown();
+  updateControls();
 }
 
 function handleIngredientChoice(event) {
-  const selectedButton = event.currentTarget;
-  const correctAnswer = tasks[currentTaskIndex].answer;
-
-  if (selectedButton.dataset.ingredient === correctAnswer) {
-    stopCountdown();
-    countdownActive = false;
-    selectedButton.classList.add("correct");
-    feedback.textContent = "Correct!";
-    feedback.className = "feedback correct-message";
-    score += 10;
-    scoreElement.textContent = score;
-    playSound("correct");
-    setIngredientButtonsDisabled(true);
-    nextTaskTimer = window.setTimeout(advanceAfterCorrectAnswer, 900);
-  } else {
-    selectedButton.classList.add("wrong");
-    selectedButton.disabled = true;
-    feedback.textContent = "Try again!";
-    feedback.className = "feedback wrong-message";
-    hearts = Math.max(0, hearts - 1);
-    updateHearts();
-    playSound("wrong");
-
-    if (hearts === 0) {
-      stopCountdown();
-      setIngredientButtonsDisabled(true);
-      window.setTimeout(() => {
-        lostMagicModal.hidden = false;
-        restartLevelButton.focus();
-      }, 450);
-    }
-  }
+  if (phase !== "playing") return;
+  selectedIngredient = event.currentTarget.dataset.ingredient;
+  if (selectedIngredient === tasks[currentTaskIndex].answer) handleCorrectAnswer();
+  else handleWrongAnswer();
 }
 
-function setIngredientButtonsDisabled(isDisabled) {
-  ingredientsContainer.querySelectorAll("button").forEach((button) => {
-    button.disabled = isDisabled;
+function updateControls() {
+  const disabled = phase !== "playing";
+  elements.ingredients.querySelectorAll(".ingredient").forEach((button) => { button.disabled = disabled; });
+}
+
+function handleCorrectAnswer() {
+  phase = "transition";
+  stopCountdown();
+  updateControls();
+  elements.ingredients.querySelector(`[data-ingredient="${selectedIngredient}"]`)?.classList.add("correct");
+  elements.feedback.innerHTML = `<strong>PERFECT POTION!</strong><br>+${CORRECT_POINTS} points`;
+  elements.feedback.className = "feedback correct-message";
+  score += CORRECT_POINTS;
+  elements.score.textContent = score;
+  setCauldronState("success");
+  playSound("correct");
+
+  clearTransitionTimer();
+  transitionTimer = window.setTimeout(() => {
+    transitionTimer = null;
+    if (currentTaskIndex === tasks.length - 1) {
+      showVictory();
+      return;
+    }
+    currentTaskIndex += 1;
+    setCauldronState("normal");
+    phase = "playing";
+    renderTask();
+    startCountdown(false);
+  }, 850);
+}
+
+function handleWrongAnswer() {
+  phase = "transition";
+  stopCountdown();
+  updateControls();
+  lives = Math.max(0, lives - 1);
+  updateLives();
+  elements.ingredients.querySelector(`[data-ingredient="${selectedIngredient}"]`)?.classList.add("wrong");
+  elements.feedback.innerHTML = "<strong>THE POTION IS UNSTABLE!</strong><br>One life was lost.<br>Try the same spell again.";
+  elements.feedback.className = "feedback wrong-message";
+  setCauldronState(lives === 0 ? "broken" : "unstable");
+  playSound("wrong");
+  window.magicSchoolMusic?.restore();
+
+  clearTransitionTimer();
+  transitionTimer = window.setTimeout(() => {
+    transitionTimer = null;
+    if (lives === 0) {
+      showDefeat();
+      return;
+    }
+    clearSelection();
+    setCauldronState("normal");
+    phase = "playing";
+    updateControls();
+    startCountdown(false);
+  }, 800);
+}
+
+function clearSelection() {
+  selectedIngredient = null;
+  elements.ingredients.querySelectorAll(".ingredient").forEach((button) => {
+    button.classList.remove("wrong", "correct");
   });
 }
 
-function advanceAfterCorrectAnswer() {
-  if (currentTaskIndex === tasks.length - 1) {
-    showFinalScreen();
-    return;
-  }
-
-  if ((currentTaskIndex + 1) % 5 === 0) {
-    showLevelComplete();
-    return;
-  }
-
-  currentTaskIndex += 1;
-  renderTask();
+function setCauldronState(state) {
+  elements.cauldron.classList.remove("is-success", "is-unstable", "is-cracked", "exploded");
+  if (state === "success") elements.cauldron.classList.add("is-success");
+  if (state === "unstable") elements.cauldron.classList.add("is-unstable", "is-cracked");
+  if (state === "time-up" || state === "broken") elements.cauldron.classList.add("is-cracked", "exploded");
 }
 
-function showLevelComplete() {
-  const completedLevel = getCurrentLevel();
-  levelModalTitle.textContent = `Level ${completedLevel + 1} Complete!`;
-  levelModalText.textContent = levelDetails[completedLevel].message;
-  continueButton.textContent = `Continue to Level ${completedLevel + 2}`;
-  levelModal.hidden = false;
-  continueButton.focus();
+function continueBrewing() {
+  if (phase !== "time-up" || lives === 0) return;
+  elements.timeUp.hidden = true;
+  secondsRemaining = TASK_SECONDS;
+  clearSelection();
+  setCauldronState("normal");
+  elements.feedback.textContent = "";
+  elements.feedback.className = "feedback";
+  phase = "playing";
+  updateCountdown();
+  updateControls();
+  startCountdown(false);
 }
 
-function continueToNextLevel() {
-  levelModal.hidden = true;
-  currentTaskIndex += 1;
-  hearts = 3;
-  levelStartScore = score;
-  updateHearts();
-  renderTask();
+function startGame() {
+  if (phase !== "ready") return;
+  elements.start.hidden = true;
+  phase = "playing";
+  updateControls();
+  startCountdown(false);
 }
 
-function restartCurrentLevel() {
-  window.clearTimeout(nextTaskTimer);
-  const level = getCurrentLevel();
-  currentTaskIndex = level * 5;
-  score = levelStartScore;
-  hearts = 3;
-  scoreElement.textContent = score;
-  updateHearts();
-  lostMagicModal.hidden = true;
-  renderTask();
-}
-
-function updateHearts() {
-  const fullHearts = "❤️ ".repeat(hearts);
-  const emptyHearts = "♡ ".repeat(3 - hearts);
-  heartsElement.textContent = `${fullHearts}${emptyHearts}`.trim();
-  heartsElement.setAttribute("aria-label", `${hearts} hearts remaining`);
-}
-
-function showFinalScreen() {
+function showDefeat() {
   stopCountdown();
-  countdownActive = false;
+  clearTransitionTimer();
+  phase = "defeat";
+  updateControls();
+  setCauldronState("broken");
+  elements.timeUp.hidden = true;
+  $("#defeatProgress").textContent = `Task ${currentTaskIndex} of ${tasks.length}`;
+  $("#defeatScore").textContent = score;
+  elements.game.hidden = true;
+  elements.start.hidden = true;
+  elements.victory.hidden = true;
+  elements.defeat.hidden = false;
+  elements.tryAgain.focus();
+}
+
+function updateLives() {
+  elements.hearts.textContent = `${"❤️ ".repeat(lives)}${"♡ ".repeat(MAX_LIVES - lives)}`.trim();
+  elements.lives.textContent = `${lives} of ${MAX_LIVES}`;
+  elements.lives.parentElement.setAttribute("aria-label", `${lives} of ${MAX_LIVES} lives remaining`);
+}
+
+function showVictory() {
+  stopCountdown();
+  clearTransitionTimer();
+  phase = "victory";
+  updateControls();
   window.magicEnglishProgress?.markRelic("crystal-of-vocabulary");
-  progressElement.textContent = `Task ${tasks.length} of ${tasks.length}`;
-  gamePanel.hidden = true;
-  finalScreen.hidden = false;
+  const best = Math.max(readBestScore(), score);
+  saveBestScore(best);
+  $("#finalScore").textContent = score;
+  $("#finalLives").textContent = `${lives} of ${MAX_LIVES}`;
+  $("#bestScore").textContent = best;
+  elements.progress.textContent = `Task ${tasks.length} of ${tasks.length}`;
+  elements.game.hidden = true;
+  elements.start.hidden = true;
+  elements.defeat.hidden = true;
+  elements.victory.hidden = false;
+  elements.collectCrystal.focus();
 }
 
 function resetGame() {
   stopCountdown();
-  countdownActive = false;
-  window.clearTimeout(nextTaskTimer);
+  clearTransitionTimer();
   currentTaskIndex = 0;
   score = 0;
-  levelStartScore = 0;
-  hearts = 3;
-  scoreElement.textContent = score;
-  updateHearts();
-  finalScreen.hidden = true;
-  levelModal.hidden = true;
-  lostMagicModal.hidden = true;
-  gamePanel.hidden = false;
+  lives = MAX_LIVES;
+  secondsRemaining = TASK_SECONDS;
+  selectedIngredient = null;
+  phase = "ready";
+  resumeAfterHelp = false;
+  elements.score.textContent = score;
+  updateLives();
+  updateCountdown();
+  setCauldronState("normal");
+  elements.victory.hidden = true;
+  elements.defeat.hidden = true;
+  elements.timeUp.hidden = true;
+  elements.start.hidden = false;
+  elements.game.hidden = false;
+  elements.collectCrystal.textContent = "COLLECT THE CRYSTAL";
+  elements.collectCrystal.disabled = false;
   renderTask();
+  elements.startButton.focus();
+}
+
+function collectCrystal() {
+  window.magicEnglishProgress?.markRelic("crystal-of-vocabulary");
+  elements.collectCrystal.textContent = "CRYSTAL COLLECTED!";
+  elements.collectCrystal.disabled = true;
+}
+
+function readBestScore() {
+  try { return Number(window.localStorage.getItem(BEST_SCORE_KEY)) || 0; }
+  catch (_) { return 0; }
+}
+
+function saveBestScore(value) {
+  try { window.localStorage.setItem(BEST_SCORE_KEY, String(value)); }
+  catch (_) { /* Best score is optional when storage is blocked. */ }
 }
 
 function getAudioContext() {
   if (!audioContext) {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    audioContext = new AudioContext();
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    audioContext = new AudioCtor();
   }
-  if (audioContext.state === "suspended") {
-    audioContext.resume();
-  }
+  if (audioContext.state === "suspended") audioContext.resume();
   return audioContext;
 }
 
 function playSound(type) {
   if (!soundEnabled) return;
   const context = getAudioContext();
+  if (!context) return;
   const oscillator = context.createOscillator();
   const gain = context.createGain();
   const now = context.currentTime;
@@ -311,38 +366,44 @@ function playSound(type) {
 
 function toggleSound() {
   soundEnabled = !soundEnabled;
-  soundButton.setAttribute("aria-pressed", String(!soundEnabled));
-  soundButton.innerHTML = soundEnabled
+  elements.sound.setAttribute("aria-pressed", String(!soundEnabled));
+  elements.sound.innerHTML = soundEnabled
     ? '<span aria-hidden="true">🔊</span> Sound On'
     : '<span aria-hidden="true">🔇</span> Sound Off';
   if (soundEnabled) playSound("correct");
 }
 
 function openHelp() {
+  if (phase === "transition" || phase === "time-up") return;
+  resumeAfterHelp = phase === "playing" && countdownTimer !== null;
   stopCountdown();
-  helpModal.hidden = false;
-  closeHelpButton.focus();
+  elements.help.hidden = false;
+  elements.closeHelp.focus();
 }
 
 function closeHelp() {
-  helpModal.hidden = true;
-  helpButton.focus();
-  if (countdownActive && !gamePanel.hidden && levelModal.hidden && lostMagicModal.hidden) startCountdown(false);
+  elements.help.hidden = true;
+  elements.helpButton.focus();
+  if (resumeAfterHelp && phase === "playing") startCountdown(false);
+  resumeAfterHelp = false;
 }
 
-helpButton.addEventListener("click", openHelp);
-closeHelpButton.addEventListener("click", closeHelp);
-soundButton.addEventListener("click", toggleSound);
-playAgainButton.addEventListener("click", resetGame);
-continueButton.addEventListener("click", continueToNextLevel);
-restartLevelButton.addEventListener("click", restartCurrentLevel);
+elements.helpButton.addEventListener("click", openHelp);
+elements.closeHelp.addEventListener("click", closeHelp);
+elements.sound.addEventListener("click", toggleSound);
+elements.startButton.addEventListener("click", startGame);
+elements.playAgain.addEventListener("click", resetGame);
+elements.tryAgain.addEventListener("click", resetGame);
+elements.continueBrewing.addEventListener("click", continueBrewing);
+elements.viewResults.addEventListener("click", showDefeat);
+elements.collectCrystal.addEventListener("click", collectCrystal);
 
-helpModal.addEventListener("click", (event) => {
-  if (event.target === helpModal) closeHelp();
+elements.help.addEventListener("click", (event) => { if (event.target === elements.help) closeHelp(); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !elements.help.hidden) closeHelp(); });
+window.addEventListener("beforeunload", () => {
+  stopCountdown();
+  clearTransitionTimer();
+  window.magicSchoolMusic?.restore();
 });
 
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !helpModal.hidden) closeHelp();
-});
-
-renderTask();
+resetGame();

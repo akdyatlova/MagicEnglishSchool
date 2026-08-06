@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Restore magical sentences in Sentence Spells at Magic English School.">
-  <title>Sentence Spells | Magic English School</title>
+  <meta name="description" content="Fight the Grammar Shade by building English sentences in Spell Duel.">
+  <title>Spell Duel | Magic English School</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/sentence.css">
 </head>
 <body>
@@ -15,9 +15,7 @@
     <a class="school-name" href="index.html">Magic English School</a>
     <nav class="top-actions" aria-label="Game controls">
       <button class="small-button" id="helpButton" type="button">How to Play</button>
-      <button class="small-button" id="soundButton" type="button" aria-pressed="false">
-        <span aria-hidden="true">🔊</span> Sound On
-      </button>
+      <button class="small-button" id="soundButton" type="button" aria-pressed="false"><span aria-hidden="true">🔊</span> Sound On</button>
       <button class="small-button" type="button" data-music-toggle aria-label="Turn background music off">🎵 Music On</button>
       <a class="small-button" href="index.html">Return to School</a>
     </nav>
@@ -25,99 +23,157 @@
 
   <main class="game-shell">
     <section class="game-heading">
-      <p class="eyebrow">Magical Lesson</p>
-      <h1>Sentence Spells</h1>
-      <p class="story">The words in the ancient spellbook are mixed up. Help Stacy restore every spell.</p>
+      <p class="eyebrow">Sentence Spells</p>
+      <h1>Spell Duel</h1>
+      <p class="story">A Grammar Shade has entered the library. Build correct sentences and protect the enchanted spellbook.</p>
     </section>
 
-    <section class="status-panel" aria-label="Game status">
-      <p><strong id="level">Level 1 of 3</strong></p>
-      <p><strong id="progress">Task 1 of 15</strong></p>
-      <p>Score: <strong id="score">0</strong></p>
-      <p class="hearts" id="hearts" aria-label="3 hearts">❤️ ❤️ ❤️</p>
+    <section class="locked-panel panel" id="lockedPanel" hidden>
+      <div class="result-icon" aria-hidden="true">🔒</div>
+      <h2>THIS DOOR IS STILL LOCKED</h2>
+      <p>Complete Potion Classroom and collect the Crystal of Vocabulary first.</p>
+      <a class="main-button" href="index.html">RETURN TO SCHOOL</a>
     </section>
 
-    <section class="game-panel" id="gamePanel">
-      <div class="lesson-scene">
-        <div class="stacy-panel">
-          <img src="images/characters/stacy-sentence-spells.png" alt="Stacy reading a book of spells">
-        </div>
-        <div class="book-panel">
-          <div class="book-symbol" aria-hidden="true">📖</div>
-          <p class="task-label">Spellbook instruction</p>
-          <h2 id="taskText">Build the sentence.</h2>
-        </div>
+    <section class="status-panel" aria-label="Duel status">
+      <p><span>Spell</span><strong id="progress">1 of 15</strong></p>
+      <p><span>Score</span><strong id="score">0</strong></p>
+      <p><span>Combo</span><strong id="combo">x1</strong></p>
+      <div class="shield-status">
+        <span>Book Shield</span>
+        <div class="shield-crystals" id="shieldCrystals" aria-label="3 shield crystals remaining"></div>
+      </div>
+    </section>
+
+    <section class="start-screen panel" id="startScreen">
+      <div class="start-rune" aria-hidden="true">✦</div>
+      <p class="eyebrow">The enchanted library is in danger</p>
+      <h2>Spell Duel</h2>
+      <p>A Grammar Shade is attacking the enchanted spellbook.<br>Build correct sentences and cast your spells.</p>
+      <p class="start-warning">Three wrong spells will break the book’s shield.</p>
+      <button class="main-button" id="startButton" type="button">BEGIN THE DUEL</button>
+    </section>
+
+    <section class="game-panel panel" id="gamePanel" hidden>
+      <div class="battle-scene" id="battleScene">
+        <section class="enemy-zone" aria-label="Grammar Shade opponent">
+          <p class="battle-label">Grammar Shade</p>
+          <div class="health-track" id="shadeHealth" aria-label="Grammar Shade has 15 of 15 health"></div>
+          <div class="shade-wrap" id="shadeWrap">
+            <div class="shade-smoke" aria-hidden="true"></div>
+            <svg class="grammar-shade" viewBox="0 0 220 240" role="img" aria-label="A small friendly-looking Grammar Shade made of purple smoke">
+              <defs>
+                <radialGradient id="shadeBody" cx="50%" cy="35%" r="70%">
+                  <stop offset="0" stop-color="#7652a8"/>
+                  <stop offset="0.62" stop-color="#32194e"/>
+                  <stop offset="1" stop-color="#120c28"/>
+                </radialGradient>
+              </defs>
+              <path d="M110 20c47 0 79 39 76 84-2 31 13 45 25 62-23-7-32 1-37 24-14-14-27-12-38 13-12-22-31-20-45 3-6-23-22-29-43-16 8-22 16-39 4-68C32 70 61 20 110 20Z" fill="url(#shadeBody)"/>
+              <path d="M60 92c13-14 29-18 42-7M160 92c-13-14-29-18-42-7" fill="none" stroke="#bda4ef" stroke-width="5" stroke-linecap="round" opacity=".46"/>
+              <ellipse cx="82" cy="105" rx="12" ry="15" fill="#ffe899"/>
+              <ellipse cx="138" cy="105" rx="12" ry="15" fill="#ffe899"/>
+              <circle cx="85" cy="108" r="4" fill="#2b1746"/>
+              <circle cx="135" cy="108" r="4" fill="#2b1746"/>
+              <path d="M91 139q19 15 38 0" fill="none" stroke="#d9c4ff" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+            <div class="dark-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </section>
+
+        <div class="magic-beam" id="magicBeam" aria-hidden="true"></div>
+        <div class="shade-orb" id="shadeOrb" aria-hidden="true"></div>
+
+        <section class="book-zone" aria-label="Stacy and the enchanted spellbook">
+          <div class="stacy-book">
+            <img src="images/characters/stacy-sentence-spells.png" alt="Stacy protecting an enchanted spellbook">
+            <div class="spellbook" id="spellbook" aria-hidden="true">
+              <span class="book-rune">ᚱ</span>
+              <span class="book-spark">✦</span>
+            </div>
+          </div>
+          <p class="battle-label">Enchanted Spellbook</p>
+        </section>
       </div>
 
-      <div class="spell-workspace">
-        <p class="section-label">Mixed-up words</p>
+      <section class="spell-workspace">
+        <div class="task-card">
+          <p class="section-label">Spell instruction</p>
+          <h2 id="taskText">Build the sentence.</h2>
+        </div>
+
+        <p class="section-label">Spell fragments</p>
         <div class="word-bank" id="wordBank" aria-label="Available words"></div>
 
         <p class="section-label">Your spell</p>
-        <div class="answer-line" id="answerLine" aria-label="Your sentence" aria-live="polite">
-          <span class="answer-placeholder">Choose the words in order…</span>
-        </div>
+        <div class="answer-line" id="answerLine" aria-label="Your spell"></div>
 
         <div class="spell-actions">
-          <button class="action-button action-button--primary" id="checkButton" type="button">Check Spell</button>
-          <button class="action-button" id="undoButton" type="button">Undo</button>
-          <button class="action-button" id="clearButton" type="button">Clear</button>
+          <button class="action-button action-button--primary" id="checkButton" type="button" disabled>CAST SPELL</button>
+          <button class="action-button" id="undoButton" type="button" disabled>UNDO</button>
+          <button class="action-button" id="clearButton" type="button" disabled>CLEAR</button>
         </div>
 
-        <div class="spark-burst" id="sparkBurst" aria-hidden="true">✦ ✧ ✦</div>
-        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+        <p class="power-callout" id="powerCallout" aria-live="polite"></p>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <section class="result-screen panel defeat" id="defeatScreen" hidden>
+      <div class="result-icon" aria-hidden="true">☾</div>
+      <p class="eyebrow">The library grows quiet</p>
+      <h2>THE SPELLBOOK IS CURSED</h2>
+      <p>The Grammar Shade broke the book’s shield.<br>Build your spells more carefully and try again.</p>
+      <div class="results-grid">
+        <p>Spells completed<strong id="defeatSpells">0 / 15</strong></p>
+        <p>Final score<strong id="defeatScore">0</strong></p>
+        <p>Best combo<strong id="defeatCombo">x1</strong></p>
+      </div>
+      <div class="final-actions">
+        <button class="main-button" id="tryAgainButton" type="button">TRY AGAIN</button>
+        <a class="main-button main-button--secondary" href="index.html">RETURN TO SCHOOL</a>
       </div>
     </section>
 
-    <section class="final-screen" id="finalScreen" hidden>
+    <section class="result-screen panel victory" id="victoryScreen" hidden>
       <img class="reward-image" src="images/artifacts/rune-of-grammar.png" alt="The Rune of Grammar">
-      <p class="eyebrow">All Spells Restored</p>
-      <h2>Congratulations!</h2>
-      <p>You have restored the Book of Spells.</p>
-      <div class="reward">
-        <span>Magical reward</span>
-        <strong>The Rune of Grammar</strong>
+      <p class="eyebrow">The enchanted library is safe</p>
+      <h2>GRAMMAR SHADE DEFEATED!</h2>
+      <p>Every sentence gave your magic a clear form.</p>
+      <div class="results-grid">
+        <p>Final score<strong id="finalScore">0</strong></p>
+        <p>Best combo<strong id="finalCombo">x1</strong></p>
+        <p>Shield left<strong id="finalShield">3</strong></p>
+        <p>Best result<strong id="bestScore">0</strong></p>
       </div>
+      <p class="reward-name">Rune of Grammar</p>
+      <h3>THE SANCTUARY DOOR IS OPEN!</h3>
+      <p>The Rune of Grammar has awakened the path to Magical Creatures.</p>
       <div class="final-actions">
-        <button class="main-button" id="playAgainButton" type="button">Play Again</button>
-        <a class="main-button main-button--secondary" href="index.html">Return to School</a>
+        <a class="main-button" id="nextRoomButton" href="creatures.html">ENTER MAGICAL CREATURES</a>
+        <button class="main-button main-button--secondary" id="playAgainButton" type="button">PLAY AGAIN</button>
+        <a class="main-button main-button--secondary" href="index.html">RETURN TO SCHOOL</a>
       </div>
     </section>
   </main>
 
   <div class="modal" id="helpModal" hidden>
     <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-      <p class="eyebrow">Game Guide</p>
+      <p class="eyebrow">Duel guide</p>
       <h2 id="helpTitle">How to Play</h2>
       <ol>
-        <li>Read the task.</li>
-        <li>Click the words in the correct order.</li>
-        <li>Use Undo or Clear if you make a mistake.</li>
-        <li>Click Check Spell to test your sentence.</li>
-        <li>Complete three levels and collect the Rune of Grammar.</li>
+        <li>Tap the words in the correct order to build a sentence.</li>
+        <li>Use Undo or Clear to change your spell.</li>
+        <li>Cast a correct spell to weaken the Grammar Shade.</li>
+        <li>A broken spell removes one shield crystal and resets your combo.</li>
+        <li>Three correct spells in a row activate a Power Spell.</li>
+        <li>Defeat the Shade with all 15 sentences to earn the Rune of Grammar.</li>
       </ol>
-      <button class="main-button" id="closeHelpButton" type="button">Close</button>
+      <button class="main-button" id="closeHelpButton" type="button">CLOSE</button>
     </section>
   </div>
 
-  <div class="modal" id="levelModal" hidden>
-    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
-      <p class="eyebrow">Magical Progress</p>
-      <h2 id="levelModalTitle">Level 1 Complete!</h2>
-      <p id="levelModalText">You have learned to build simple sentences.</p>
-      <button class="main-button" id="continueButton" type="button">Continue to Level 2</button>
-    </section>
-  </div>
-
-  <div class="modal" id="lostPowerModal" hidden>
-    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="lostPowerTitle">
-      <div class="lost-symbol" aria-hidden="true">📜</div>
-      <h2 id="lostPowerTitle">The spell has lost its power!</h2>
-      <p>Try this level again.</p>
-      <button class="main-button" id="restartLevelButton" type="button">Restart Level</button>
-    </section>
-  </div>
-
+  <p class="sr-only" id="liveMessage" aria-live="assertive"></p>
   <script src="js/common.js"></script>
   <script src="js/sentence.js"></script>
 </body>

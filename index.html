@@ -65,13 +65,14 @@
         <article class="magic-door magic-door--potion">
           <div class="door-face">
             <span class="door-number">Lesson 01</span>
+            <span class="door-status door-status--available">AVAILABLE</span>
             <div class="door-symbol" aria-hidden="true">
               <img src="images/objects/cauldron.png" alt="">
             </div>
             <h3>Potion Classroom</h3>
             <p>Mix enchanted ingredients and learn magical English words.</p>
             <div class="door-actions">
-              <button class="enter-button" type="button">Enter Classroom</button>
+              <button class="enter-button" id="potionDoorButton" type="button">Enter Classroom</button>
               <details class="door-guide">
                 <summary>How to Play</summary>
                 <p>Read each clue and choose the correct ingredient for the potion.</p>
@@ -83,11 +84,14 @@
         <article class="magic-door magic-door--spells">
           <div class="door-face">
             <span class="door-number">Lesson 02</span>
+            <span class="door-status" id="sentenceDoorStatus">LOCKED</span>
+            <span class="door-lock" aria-hidden="true">🔒</span>
             <div class="door-symbol" aria-hidden="true">📖</div>
             <h3>Sentence Spells</h3>
             <p>Combine words and create powerful sentence spells.</p>
             <div class="door-actions">
-              <button class="enter-button sentence-button" type="button">Enter Classroom</button>
+              <p class="door-requirement" id="sentenceDoorRequirement">Collect the Crystal of Vocabulary</p>
+              <button class="enter-button sentence-button" type="button" aria-disabled="true">Locked</button>
               <details class="door-guide">
                 <summary>How to Play</summary>
                 <p>Put enchanted words in the correct order to restore each sentence spell.</p>
@@ -99,11 +103,14 @@
         <article class="magic-door magic-door--creatures">
           <div class="door-face">
             <span class="door-number">Lesson 03</span>
+            <span class="door-status" id="creaturesDoorStatus">LOCKED</span>
+            <span class="door-lock" aria-hidden="true">🔒</span>
             <div class="door-symbol" aria-hidden="true">🪶</div>
             <h3>Magical Creatures</h3>
             <p>Meet magical friends and discover their English names.</p>
             <div class="door-actions">
-              <button class="enter-button creatures-button" type="button">Enter Classroom</button>
+              <p class="door-requirement" id="creaturesDoorRequirement">Collect the Rune of Grammar</p>
+              <button class="enter-button creatures-button" type="button" aria-disabled="true">Locked</button>
               <details class="door-guide">
                 <summary>How to Play</summary>
                 <p>Read or listen to each clue and find the matching magical creature.</p>
@@ -139,6 +146,15 @@
       </div>
     </section>
   </main>
+
+  <div class="door-modal" id="doorLockedModal" hidden>
+    <section class="door-modal-card" role="dialog" aria-modal="true" aria-labelledby="doorLockedTitle">
+      <div class="door-modal-lock" aria-hidden="true">🔒</div>
+      <h2 id="doorLockedTitle">THIS DOOR IS SEALED BY MAGIC</h2>
+      <p id="doorLockedMessage"></p>
+      <button class="enter-button" id="closeDoorModalButton" type="button">OK</button>
+    </section>
+  </div>
 
   <script src="js/common.js"></script>
   <script src="js/main.js"></script>

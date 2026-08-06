@@ -330,6 +330,7 @@ h1 {
 .magic-door--creatures::before { background: #69d9ff; }
 
 .door-face {
+  position: relative;
   display: flex;
   min-height: 490px;
   padding: 52px 27px 28px;
@@ -977,6 +978,68 @@ h1 {
   .treasure {
     padding: 9px 12px;
   }
+}
+
+.door-status {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 3;
+  padding: 5px 9px;
+  border: 1px solid rgba(242, 193, 78, 0.65);
+  border-radius: 999px;
+  background: rgba(16, 10, 39, 0.82);
+  color: #d8cde9;
+  font: 700 0.7rem "Cinzel", serif;
+  letter-spacing: 0.08em;
+}
+
+.door-status--available,
+.door-status--unlocked { color: #fff0ad; box-shadow: 0 0 14px rgba(242, 193, 78, 0.35); }
+.door-lock { position: absolute; top: 52px; right: 23px; z-index: 3; font-size: 1.4rem; }
+.door-requirement { margin: 0 0 8px; color: #d8cde9; font-size: 0.84rem; }
+.magic-door--locked .door-face::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(rgba(25, 22, 43, 0.34), rgba(7, 9, 20, 0.56));
+  backdrop-filter: grayscale(0.65);
+}
+.magic-door--locked .door-face > :not(.door-status):not(.door-lock) { position: relative; z-index: 2; }
+.magic-door--locked .door-symbol,
+.magic-door--locked h3 { filter: grayscale(0.8); opacity: 0.65; }
+.magic-door--locked .enter-button { cursor: not-allowed; background: #3c354e; color: #d5cfdf; box-shadow: none; }
+
+.door-modal {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  padding: 18px;
+  place-items: center;
+  background: rgba(3, 6, 17, 0.88);
+}
+.door-modal-card {
+  width: min(520px, 100%);
+  padding: 30px;
+  border: 1px solid #f2c14e;
+  border-radius: 20px;
+  background: #17102f;
+  text-align: center;
+  box-shadow: 0 0 36px rgba(112, 78, 170, 0.42);
+}
+.door-modal-card h2 { margin: 10px 0; color: #fff0ad; font-size: clamp(1.35rem, 5vw, 2rem); }
+.door-modal-card p { line-height: 1.55; }
+.door-modal-lock { font-size: 2.3rem; }
+.door-modal[hidden] { display: none; }
+
+@media (max-width: 720px) {
+  .classrooms { grid-template-columns: 1fr; }
+  .door-status { top: 14px; right: 14px; }
+  .enter-button { min-height: 46px; }
 }
 
 @media (max-width: 360px) {

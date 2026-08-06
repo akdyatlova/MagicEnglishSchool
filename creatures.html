@@ -30,28 +30,54 @@
     </section>
 
     <section class="status-panel" aria-label="Game status">
-      <p><strong id="level">Level 1 of 3</strong></p>
-      <p><strong id="progress">Task 1 of 15</strong></p>
+      <p><strong id="progress">Rescue 1 of 15</strong></p>
       <p>Score: <strong id="score">0</strong></p>
-      <p class="hearts" id="hearts" aria-label="3 hearts">❤️ ❤️ ❤️</p>
+      <p>Rescue Streak: <strong id="rescueStreak">0</strong></p>
+      <p class="sanctuary-light"><span>Sanctuary Light</span><strong id="hearts" aria-label="3 sanctuary lights remaining">✦ ✦ ✦</strong></p>
+    </section>
+
+    <section class="locked-panel" id="lockedPanel" hidden>
+      <div class="lock-symbol" aria-hidden="true">🔒</div>
+      <h2>THIS DOOR IS STILL LOCKED</h2>
+      <p>Complete Sentence Spells and collect the Rune of Grammar first.</p>
+      <a class="main-button" href="index.html">RETURN TO SCHOOL</a>
     </section>
 
     <section class="game-panel" id="gamePanel">
-      <div class="clue-scene">
-        <div class="stacy-panel">
-          <img src="images/characters/stacy-magical-creatures.png" alt="Stacy with a magical creature">
+      <section class="listening-station" aria-labelledby="listeningStatus">
+        <p class="task-label">Magical listening challenge</p>
+        <h2 id="listeningStatus" aria-live="polite">Listen to the magical clue.</h2>
+        <div class="sound-visual" id="soundVisual" aria-hidden="true">
+          <span class="speaker-icon">🔊</span>
+          <span class="sound-wave"></span><span class="sound-wave"></span><span class="sound-wave"></span>
         </div>
-        <div class="clue-panel">
-          <p class="task-label">Creature description</p>
-          <h2 id="descriptionText">This creature is blue. It has wings and a long tail.</h2>
-          <button class="listen-button" id="listenButton" type="button">
-            <span aria-hidden="true">🔉</span> Listen
-          </button>
+        <button class="listen-button" id="listenButton" type="button" aria-label="Listen to the creature description">
+          LISTEN TO THE CLUE
+        </button>
+      </section>
+
+      <section class="speech-fallback" id="speechFallback" aria-live="polite" hidden>
+        <p>The magical voice is unavailable.<br>Please check your browser sound and try again.</p>
+        <div class="fallback-actions">
+          <button class="main-button" id="tryListeningButton" type="button">TRY LISTENING AGAIN</button>
+          <button class="small-button" id="useTextFallbackButton" type="button">USE TEXT FALLBACK</button>
         </div>
-      </div>
+      </section>
+
+      <section class="text-fallback" id="textFallback" hidden>
+        <p class="fallback-badge">Text Fallback Used · Maximum reward 50</p>
+        <p id="fallbackDescription"></p>
+      </section>
 
       <div class="creature-cards" id="creatureCards" aria-label="Choose a magical creature"></div>
       <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      <section class="rescue-progress" aria-label="Rescued Creatures">
+        <div class="rescue-progress-heading">
+          <h3>Rescued Creatures</h3>
+          <p id="moonlightVision">Moonlight Vision: build a 3-rescue streak</p>
+        </div>
+        <div class="rescue-slots" id="rescueSlots" aria-label="0 of 15 creatures rescued"></div>
+      </section>
     </section>
 
     <section class="final-screen" id="finalScreen" hidden>
@@ -67,9 +93,16 @@
         <span>Magical reward</span>
         <strong>The Feather of Understanding</strong>
       </div>
+      <div class="result-summary">
+        <p>Final score: <strong id="finalScore">0</strong></p>
+        <p>Best result: <strong id="bestScore">0</strong></p>
+      </div>
+      <h3>ALL THREE RELICS ARE YOURS!</h3>
+      <p>The final spell is ready. Return to the school and restore its magic.</p>
       <div class="final-actions">
-        <button class="main-button" id="playAgainButton" type="button">Play Again</button>
+        <a class="main-button" href="final.html">RESTORE THE MAGIC</a>
         <a class="main-button main-button--secondary" href="index.html">Return to School</a>
+        <button class="main-button main-button--secondary" id="playAgainButton" type="button">Play Again</button>
       </div>
     </section>
   </main>
@@ -79,22 +112,15 @@
       <p class="eyebrow">Game Guide</p>
       <h2 id="helpTitle">How to Play</h2>
       <ol>
-        <li>Read or listen to the creature description.</li>
+        <li>Listen to the full magical clue before choosing.</li>
         <li>Look carefully at the three creatures.</li>
-        <li>Choose the creature that matches the description.</li>
-        <li>You have three hearts in each level.</li>
-        <li>Complete all three levels and collect the Feather of Understanding.</li>
+        <li>Choose the creature that matches what you heard.</li>
+        <li>You may listen again, but each replay reduces the reward by 20 points.</li>
+        <li>You have three Sanctuary Lights for all 15 rescues.</li>
+        <li>Build a 3-rescue streak to awaken Moonlight Vision.</li>
+        <li>Complete all 15 rescues and collect the Feather of Understanding.</li>
       </ol>
       <button class="main-button" id="closeHelpButton" type="button">Close</button>
-    </section>
-  </div>
-
-  <div class="modal" id="levelModal" hidden>
-    <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
-      <p class="eyebrow">Magical Progress</p>
-      <h2 id="levelModalTitle">Level 1 Complete!</h2>
-      <p id="levelModalText">You have met the magical creatures.</p>
-      <button class="main-button" id="continueButton" type="button">Continue to Level 2</button>
     </section>
   </div>
 
@@ -102,11 +128,12 @@
     <section class="modal-card modal-card--centered" role="dialog" aria-modal="true" aria-labelledby="escapedTitle">
       <div class="escaped-symbol" aria-hidden="true">🌙</div>
       <h2 id="escapedTitle">The creatures have escaped again!</h2>
-      <p>Try this level again.</p>
-      <button class="main-button" id="restartLevelButton" type="button">Restart Level</button>
+      <p>Try the full rescue adventure again.</p>
+      <button class="main-button" id="tryAgainButton" type="button">TRY AGAIN</button>
     </section>
   </div>
 
+  <p class="sr-only" id="liveMessage" aria-live="assertive"></p>
   <script src="js/common.js"></script>
   <script src="js/creatures.js"></script>
 </body>
